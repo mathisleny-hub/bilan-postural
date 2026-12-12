@@ -435,11 +435,11 @@ const MODES=[
   const pts=C.pts,N=pts.length,nx=C.nx,ny=C.ny;
   const sd=(A,B)=>{const dx=B.x-A.x,dy=B.y-A.y,c=Math.hypot(dx,dy)||1;let px=-dy/c,py=dx/c;if(px*nx+py*ny<0){px=-px;py=-py}return{c,d:Q=>(Q.x-A.x)*px+(Q.y-A.y)*py}};
   const ang=(h,c)=>4*Math.atan(2*h/c)*D;
-  const g=sd(pts[0],pts[N-1]);let hg=-1e9;for(const q of pts)hg=Math.max(hg,g.d(q));m.curv=ang(hg,g.c);
+  const g=sd(pts[0],pts[N-1]);let hg=-1e9;for(const q of pts)hg=Math.max(hg,g.d(q));m.curv=ang(hg,g.c);if(Math.abs(tr)<12){const E=S.rcE||(S.rcE={}),b=E.g||(E.g=[]),t=performance.now();b.push([t,m.curv]);while(b.length&&t-b[0][0]>3000)b.shift();const q=b.map(x=>x[1]).sort((x,y)=>x-y);m.curv=q[q.length>>1]}
   if(Math.abs(tr)<12){let iL=-1,mn=1e9;for(let i=Math.floor(N*.45);i<Math.floor(N*.95);i++){const v=g.d(pts[i]);if(v<mn){mn=v;iL=i}}
    let iK=0,mx=-1e9;for(let i=0;i<iL;i++){const v=g.d(pts[i]);if(v>mx){mx=v;iK=i}}
    if(iL>3&&iK<iL-2){const a=sd(pts[0],pts[iL]);let hk=0;for(let i=0;i<=iL;i++)hk=Math.max(hk,a.d(pts[i]));const b=sd(pts[iK],pts[N-1]);let hl=0;for(let i=iK;i<N;i++)hl=Math.max(hl,-b.d(pts[i]));
-    const E=S.rcE||(S.rcE={}),sm=(k,v)=>E[k]=E[k]==null?v:E[k]*.8+v*.2;
+    const E=S.rcE||(S.rcE={}),now=performance.now(),sm=(k,v)=>{const b=E[k]||(E[k]=[]);b.push([now,v]);while(b.length&&now-b[0][0]>3000)b.shift();const q=b.map(x=>x[1]).sort((x,y)=>x-y);return q[q.length>>1]};
     m.kyph=sm('k',ang(hk,a.c));m.lord=sm('l',ang(hl,b.c));
     const bx=q=>q.x*-f,line=Math.max(...pts.map(bx));m.fC=sm('c',P.cm(line-bx(pts[0])));m.fL=sm('L',P.cm(line-bx(pts[iL])));C.iK=iK;C.iL=iL;C.line=line*-f}}
   return m},
@@ -643,7 +643,7 @@ const CURV_K=['kyph','lord','fC','fL','curvS'];
 function stepKeys(k){return k==='curv'?CURV_K:k==='flex'?['flex','curvF','dds']:mtKeys()}
 function goBtn(){const b=$('bGo');if(!b)return;b.classList.toggle('on',!!S.armed);b.textContent=S.armed?(S.step<MT_STEPS.length-1?'■ Terminer et passer à l’étape suivante':'■ Terminer le test'):'▶ Démarrer le test'}
 function updateMt(m,P){const st=MT_STEPS[S.step];if(!S.armed||(P&&!P.trunkOk))return;
- if(st.k==='curv'){if(m.kyph==null||isNaN(m.kyph)||Math.abs(m.trunk)>=12)return;const n=S.curvN=(S.curvN||0)+1;if(n<8)return;
+ if(st.k==='curv'){if(m.kyph==null||isNaN(m.kyph)||Math.abs(m.trunk)>=12)return;if(!S.curvN)S.curvN=performance.now();if(performance.now()-S.curvN<3000)return;
   S.mt.kyph=m.kyph;S.mt.lord=m.lord;S.mt.fC=m.fC;S.mt.fL=m.fL;if(m.curv!=null)S.mt.curvS=m.curv;const now=performance.now();if(now-(S.mtImg.curv_t||0)>1000){S.mtImg.curv=snapshot();S.mtImg.curv_t=now;renderMt()}return}
  if(st.k==='flex'&&m.curv!=null&&!isNaN(m.curv)&&m.flex>20&&(S.mt.curvF==null||m.curv>S.mt.curvF))S.mt.curvF=m.curv;
  if(st.k==='flex'&&m.dds!=null&&!isNaN(m.dds)&&m.flex>20&&(S.mt.dds==null||m.dds<S.mt.dds))S.mt.dds=m.dds;
