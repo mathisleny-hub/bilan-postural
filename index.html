@@ -156,11 +156,25 @@ body:not(.home){display:flex;flex-direction:column;height:100dvh;overflow:hidden
 #stage{position:absolute!important;inset:0;min-height:0!important;align-self:stretch!important}
 #cv{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain;object-position:center!important}
 #empty{z-index:1}
-aside{position:absolute;z-index:3;top:12px;right:12px;width:350px;max-height:calc(100% - 88px);overflow:hidden;background:rgba(13,17,23,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;gap:10px;display:none}
+aside{position:absolute;z-index:3;top:12px;right:12px;width:350px;max-height:calc(100% - 92px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:rgba(13,17,23,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;gap:10px;display:none}
 body.cam aside{display:grid}
 aside .hd h2{font-size:22px}
 aside .big{font-size:40px}
 #sparkBox{display:none}
+body.seq aside{gap:8px;padding:12px}
+body.seq aside .hd h2{font-size:19px}
+body.seq aside .big{font-size:28px}
+body.seq #steps{gap:8px}
+body.seq .tabs button{min-height:34px}
+body.seq #star{padding:2px}
+body.seq #star svg{max-height:clamp(140px,calc(100vh - 560px),210px);width:auto!important;max-width:100%!important}
+body.seq #star .sub{font-size:10.5px}
+body.seq #steps .row button{min-height:38px}
+body.seq #metrics .m{padding:1px 0;font-size:13px}
+body.seq #metrics .m b{font-size:18px}
+body.seq #tip{padding:6px 9px;font-size:13px}
+body.seq aside .sec{font-size:12px}
+body.seq aside>*{order:3}body.seq aside>.hd{order:0}body.seq #steps{order:1}body.seq #tip{order:2}
 #metrics .m{padding:3px 0;grid-template-columns:10px minmax(0,1fr) auto;font-size:14px}
 #metrics .m b{font-size:21px}
 #metrics .m em{display:none}
@@ -603,7 +617,7 @@ $('mode').innerHTML=['Dos','Membre supérieur','Membre inférieur'].map(g=>`<opt
 try{const s=JSON.parse(localStorage.getItem('bp_prefs')||'{}');if(typeof s.mode==='string'&&MODES.some(m=>m.id===s.mode&&!m.hidden))$('mode').value=s.mode;if(s.model)$('model').value=s.model}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem('bp_prefs',JSON.stringify({mode:$('mode').value,model:$('model').value}))}catch(e){}};
 function applyMask(){const on=!!S.mode.mask;if(S.land&&S.land.setOptions&&S.maskOn!==on){S.maskOn=on;try{const r=S.land.setOptions({outputSegmentationMasks:on});r&&r.catch&&r.catch(()=>{})}catch(e){}}}
-function setMode(){S.mode=MODES.find(m=>m.id===$('mode').value)||MODES[0];S.rcE=null;S.rcC=null;applyMask();S.base={};S.hist=[];resetSession();
+function setMode(){S.mode=MODES.find(m=>m.id===$('mode').value)||MODES[0];document.body.classList.toggle('seq',!!S.mode.seq);S.rcE=null;S.rcC=null;applyMask();S.base={};S.hist=[];resetSession();
  $('steps').hidden=!S.mode.seq;$('repsBox').hidden=!!S.mode.seq;if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.curvN=0}
  $('mName').textContent=S.mode.name.replace(' — bilan complet','');$('mSub').textContent='vue de '+S.mode.view+(S.mode.rep?' · comptage automatique':' · capture manuelle');
  if(!S.mode.seq){$('how').textContent=S.mode.how;$('how0').textContent=S.mode.how}
@@ -613,9 +627,9 @@ function setStep(i){S.step=i;S.base.h0=null;S.rcE=null;S.rcC=null;applyMask();co
  $('tabs').innerHTML=MT_STEPS.map((x,j)=>`<button data-i="${j}" class="${j===i?'on':''}" title="${x.l}">${x.s||x.l}</button>`).join('');renderMt()}
 function mtKeys(){return{curv:[],flex:['flex'],ext:['ext'],incl:['inclG','inclD'],rot:['rotG','rotD']}[MT_STEPS[S.step].k]}
 const SH={inclG:'Incl. gauche',inclD:'Incl. droite',rotG:'Rot. gauche',rotD:'Rot. droite'};
-function curvLine(){const v=S.mt,on=MT_STEPS[S.step]&&MT_STEPS[S.step].k==='curv',has=v.kyph!=null;if(!has&&!on)return'';
+function curvLine(){const v=S.mt,on=MT_STEPS[S.step]&&MT_STEPS[S.step].k==='curv',has=v.kyph!=null;if(on||!has)return'';
  return`<div class="sub" style="margin:2px 0 4px;${on?'color:#38d0f0':''}">${has?`Courbures : cyphose ${f0(v.kyph)}° · lordose ${f0(v.lord)}° · flèches C ${f1(v.fC)} / L ${f1(v.fL)} cm`:'Courbures : restez immobile de profil…'}${v.curvF!=null?` · dos en flexion ${f0(v.curvF)}°`:''}</div>`}
-function renderMt(){const act=mtKeys();$('star').innerHTML='<span class="sub">Étoile de Maigne · touchez une branche pour noter douleur, restriction, préférence</span>'+starSVG(S.mt,act,330,S.mta,true)+curvLine();if(0)$('res').innerHTML=MT_RES.map(([k,l0])=>{const l=SH[k]||l0;return `<div class="${act.includes(k)?'on':''}"><span class="sub">${l}</span><b>${S.mt[k]!=null?f0(S.mt[k])+'°':'–'}</b></div>`}).join('')}
+function renderMt(){const act=mtKeys();$('star').innerHTML='<span class="sub">Étoile de Maigne · touchez une branche pour l’annoter</span>'+starSVG(S.mt,act,330,S.mta,true)+curvLine();if(0)$('res').innerHTML=MT_RES.map(([k,l0])=>{const l=SH[k]||l0;return `<div class="${act.includes(k)?'on':''}"><span class="sub">${l}</span><b>${S.mt[k]!=null?f0(S.mt[k])+'°':'–'}</b></div>`}).join('')}
 const CURV_K=['kyph','lord','fC','fL','curvS'];
 function updateMt(m){const st=MT_STEPS[S.step];
  if(st.k==='curv'){if(m.kyph==null||isNaN(m.kyph)||Math.abs(m.trunk)>=12)return;const n=S.curvN=(S.curvN||0)+1;if(n<8)return;
