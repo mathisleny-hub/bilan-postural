@@ -104,6 +104,35 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .bi .row button{min-height:40px}
 button.danger{border-color:var(--bad);color:#ffc2cf}
 .cur{font-size:12px;color:var(--ok)}
+body.home #app,body.home .tst,body:not(.home) .hm{display:none!important}
+body.home #bPat{display:none}
+#pname{width:200px}body:not(.home) #home{display:none}
+header h1{cursor:pointer}
+#home{padding:22px 16px 40px}
+.hw{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+.hh{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:end}
+.hh h2{font-size:clamp(34px,5vw,52px);line-height:1.02}
+.pc{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.pc b{font-size:18px;display:block}
+.regions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.regions{grid-template-columns:minmax(0,1fr)}}
+.reg{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start}
+.rh{display:flex;gap:14px;align-items:center}
+.rh svg{width:64px;height:96px;flex:none}
+.rh h3{font-size:30px;line-height:1}
+.tiles{display:grid;gap:10px}
+@media(max-width:1000px) and (min-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:grid;gap:8px;text-align:left;padding:14px;border-radius:14px;background:#10141b;border:1px solid #2a323e;min-height:0;font-weight:400;transition:border-color .15s,transform .15s}
+.tile:hover,.tile:focus-visible{border-color:var(--ok);transform:translateY(-1px)}
+.tile.feat{background:linear-gradient(160deg,#1c2a10,#10141b 70%);border-color:#4d6b1a}
+.tt{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.tt b{font-family:"Barlow Condensed";font-size:24px;line-height:1.05;font-weight:700}
+.bd{flex:none;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#1d3a44;color:#9be7f7}
+.bd.f{background:#2c2440;color:#d5c4ff}
+.tile ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.tile li{font-size:13px;background:#1a2029;border-radius:6px;padding:3px 8px;color:#cfd6df}
+.tf{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
+.tf .last{color:var(--ok)}
 #rtools{max-width:900px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 #report{max-width:900px;margin:0 auto;background:#0d1117;border:1px solid var(--line);border-radius:14px;padding:26px;display:grid;gap:18px}
 #report h1{font-size:44px;line-height:1}
@@ -127,16 +156,23 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
+<body class="home">
 <header>
-  <h1>Bilan <b>postural</b></h1>
+  <h1 id="logo">Bilan <b>postural</b></h1>
+  <button id="bHome" class="tst">← Accueil</button>
   <label>Patient <span class="cur" id="pcur"></span><input id="pname" placeholder="Nom du patient" autocomplete="off"></label>
   <button id="bPat">Dossiers</button>
   <label>Taille (cm)<input id="ph" type="number" inputmode="numeric" min="80" max="230" value="170" style="width:90px"></label>
-  <label>Test<select id="mode"></select></label>
-  <label>Côté filmé<select id="side"><option value="auto">Auto</option><option value="L">Gauche</option><option value="R">Droit</option></select></label>
-  <label>Précision<select id="model"><option value="lite">Rapide</option><option value="full">Précise</option></select></label>
+  <label class="tst">Test<select id="mode"></select></label>
+  <label class="tst">Côté filmé<select id="side"><option value="auto">Auto</option><option value="L">Gauche</option><option value="R">Droit</option></select></label>
+  <label class="hm">Précision<select id="model"><option value="lite">Rapide</option><option value="full">Précise</option></select></label>
 </header>
+<section id="home"><div class="hw">
+  <div class="hh"><div><h2>Quel bilan aujourd’hui ?</h2><p class="sub" style="font-size:16px;margin:6px 0 0">Touchez un test : la caméra s’ouvre avec les mesures correspondantes.</p></div>
+  <div class="pc"><div><span class="sub">Patient</span><b id="hpat">Aucun patient choisi</b></div><button id="hPat" class="pri">Dossiers</button></div></div>
+  <div class="regions" id="regions"></div>
+  <p class="note">Mesures estimées par vision artificielle sur une image 2D. Les repères sont indicatifs et ne constituent pas un diagnostic.</p>
+</div></section>
 <div id="app">
   <div id="stage" class="">
     <canvas id="cv"></canvas>
@@ -442,6 +478,19 @@ function updateMt(m){const st=MT_STEPS[S.step],v=m[st.main];if(v==null||isNaN(v)
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setStep(+b.dataset.i)};
 $('bZero').onclick=()=>{for(const k of mtKeys()){delete S.mt[k];delete S.mtImg[k]}S.mtBuf=[];renderMt()};
 $('bMtRep').onclick=()=>openReport();
+const DATA={mt:['Flexion','Extension','Inclinaison G / D','Rotation G / D','Étoile de Maigne'],pp:['Angle tête–épaule','Avancée de la tête','Inclinaison du tronc','Ligne de gravité','Flexion du genou'],pf:['Inclinaison des épaules','Inclinaison du bassin','Inclinaison de la tête','Décalage latéral','Axe des genoux'],ft:['Inclinaison du tronc','Angle de hanche','Distance doigts–sol','Genoux tendus'],il:['Inclinaison G / D','Doigts–sol G / D','Bascule du bassin'],sq:['Angle genou et hanche','Tronc / tibia','Levée du talon','Tempo','Score /100'],sf:['Valgus G / D','Bassin','Décalage latéral','Profondeur'],uni:['Temps de tenue','Chute du bassin','Valgus du genou d’appui','Oscillations'],fe:['Flexion de l’épaule','Extension du coude','Compensation du tronc'],ab:['Abduction G / D','Asymétrie','Haussement d’épaule','Inclinaison du tronc']};
+const REG=[['Dos','Rachis et posture','dos'],['Membre supérieur','Épaules','sup'],['Membre inférieur','Genoux, hanches, équilibre','inf']];
+function fig(r){const hl='#a6e635',lo='#3a4452',c=k=>k===r?hl:lo,w=k=>k===r?6:4;
+ return`<svg viewBox="0 0 64 96" aria-hidden="true"><circle cx="32" cy="11" r="7" fill="none" stroke="${lo}" stroke-width="4"/><path d="M32 20v34" stroke="${c('dos')}" stroke-width="${w('dos')+2}" stroke-linecap="round"/><path d="M20 24h24" stroke="${c('dos')}" stroke-width="4" stroke-linecap="round"/><path d="M20 24l-8 22M44 24l8 22" stroke="${c('sup')}" stroke-width="${w('sup')}" stroke-linecap="round" fill="none"/><path d="M24 54h16" stroke="${c('dos')}" stroke-width="4" stroke-linecap="round"/><path d="M26 54l-3 38M38 54l3 38" stroke="${c('inf')}" stroke-width="${w('inf')}" stroke-linecap="round"/></svg>`}
+async function renderHome(){let last={};
+ if(DB.ok&&S.pid){try{for(const b of await getAll('bilans'))if(b.pid===S.pid&&(!last[b.mode]||b.date>last[b.mode]))last[b.mode]=b.date}catch(e){}}
+ $('regions').innerHTML=REG.map(([g,sub,r])=>`<div class="reg"><div class="rh">${fig(r)}<div><h3>${g}</h3><div class="sub">${sub}</div></div></div><div class="tiles">${MODES.filter(m=>m.grp===g).map(m=>{const v=m.seq?'4 étapes':m.view==='profil'?'Profil':'Face';
+  return`<button class="tile${m.seq?' feat':''}" data-id="${m.id}"><div class="tt"><b>${m.name.replace(/ — (profil|face)$/,'').replace(' — bilan complet','')}${m.seq?'<br><span class="sub" style="font-family:Inter;font-size:13px;font-weight:500">bilan complet, tablette fixe</span>':''}</b><span class="bd${v==='Face'?' f':''}">${v}</span></div><ul>${(DATA[m.id]||[]).map(d=>`<li>${d}</li>`).join('')}</ul><div class="tf"><span>${m.seq?'Maximums retenus':m.rep?'Répétitions comptées':'Capture de la posture'}</span>${last[m.id]?`<span class="last">Dernier : ${dfr(last[m.id])}</span>`:''}</div></button>`}).join('')}</div></div>`).join('');
+ const n=$('pname').value.trim();$('hpat').textContent=n?n+(S.pid?' · dossier':' · sans dossier'):'Aucun patient choisi'}
+function goHome(){if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');$('empty').hidden=false;$('bar').hidden=true;document.body.classList.add('home');renderHome();scrollTo(0,0)}
+function goTest(id){$('mode').value=id;setMode();document.body.classList.remove('home');scrollTo(0,0)}
+$('regions').onclick=e=>{const t=e.target.closest('.tile');if(t)goTest(t.dataset.id)};
+$('bHome').onclick=goHome;$('logo').onclick=goHome;$('hPat').onclick=()=>$('bPat').click();
 $('mode').onchange=setMode;$('ph').onchange=savePrefs;
 $('model').onchange=()=>{savePrefs();S.land=null;loadModel()};
 
@@ -723,12 +772,12 @@ const tx=(st,mode,fn)=>new Promise((res,rej)=>{try{const t=DB.db.transaction(st,
 const getAll=st=>tx(st,'readonly',o=>o.getAll());
 const put=(st,v)=>tx(st,'readwrite',o=>o.put(v));
 const del=(st,id)=>tx(st,'readwrite',o=>o.delete(id));
-openDB().then(d=>{DB.db=d;DB.ok=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}).catch(()=>{DB.ok=false;$('pNote').textContent='Les dossiers ne peuvent pas être enregistrés dans cette vue. Utilisez l’adresse GitHub de l’app sur la tablette.'});
+openDB().then(d=>{DB.db=d;DB.ok=true;renderHome();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}).catch(()=>{DB.ok=false;$('pNote').textContent='Les dossiers ne peuvent pas être enregistrés dans cette vue. Utilisez l’adresse GitHub de l’app sur la tablette.'});
 const dfr=iso=>new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
 const age=b=>{if(!b)return'';const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return isNaN(a)?'':a+' ans'};
 const vtxt=v=>(v.u==='cm'||v.u==='°'&&Math.abs(v.v)<10?f1(v.v):f0(v.v))+(v.u?(v.u==='/100'?'/100':' '+v.u):'');
-function setPatient(p){if(p&&p.id!==S.pid&&S.mode.seq){S.mt={};S.mtImg={};renderMt()}S.pid=p?p.id:null;$('pcur').textContent=p?'· dossier':'';if(p){$('pname').value=p.name;if(p.h)$('ph').value=p.h;savePrefs()}}
-$('pname').oninput=()=>{if(S.pid){S.pid=null;$('pcur').textContent=''}};
+function setPatient(p){setTimeout(()=>document.body.classList.contains('home')&&renderHome(),0);if(p&&p.id!==S.pid&&S.mode.seq){S.mt={};S.mtImg={};renderMt()}S.pid=p?p.id:null;$('pcur').textContent=p?'· dossier':'';if(p){$('pname').value=p.name;if(p.h)$('ph').value=p.h;savePrefs()}}
+$('pname').oninput=()=>{if(S.pid){S.pid=null;$('pcur').textContent=''}$('hpat').textContent=$('pname').value.trim()||'Aucun patient choisi'};
 let selP=null,armed=null;
 const arm=(b,key,fn)=>{if(armed===key){armed=null;fn()}else{armed=key;b.textContent='Confirmer ?';setTimeout(()=>{if(armed===key){armed=null;renderDetail()}},4000)}};
 async function renderPList(){if(!DB.ok){$('pList').innerHTML='';return}const q=$('pSearch').value.trim().toLowerCase();const ps=(await getAll('patients')).sort((a,b)=>a.name.localeCompare(b.name,'fr'));const bs=await getAll('bilans');
@@ -768,6 +817,7 @@ $('pImpF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f|
  toast(n+' dossier(s) restauré(s)');renderPList();renderDetail()}catch(err){toast('Fichier de sauvegarde non reconnu')}};
 
 setMode();
+renderHome();
 loadModel().catch(()=>{});
 requestAnimationFrame(loop);
 }
