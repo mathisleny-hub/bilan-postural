@@ -27,8 +27,25 @@ button:disabled{opacity:.45}
 select,input,textarea{background:#0f131a;border:1px solid #333c49;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px}
 textarea{padding:10px;width:100%;min-height:90px}
 label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:10px 14px;border-bottom:1px solid var(--line);background:#0f131a}
-header h1{font-size:30px;line-height:1;margin-right:auto;align-self:center}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#0f131a}
+header h1{font-size:30px;line-height:1;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;justify-content:flex-end;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px 0 16px;background:#fff;color:#12161c;border:0;border-radius:999px;font-size:15px;box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 2px 8px rgba(0,0,0,.35);transition:box-shadow .15s}
+.pill:focus-within,.pill:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.pill span{color:#6b7380;font-size:12px;font-weight:600;white-space:nowrap}
+.pill input,.pill select{background:transparent;border:0;min-height:0;height:42px;color:#12161c;font-weight:600;font-size:16px;padding:0 14px 0 0;outline:none}
+.pill select{-webkit-appearance:none;appearance:none;padding-right:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2312161c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;max-width:260px;text-overflow:ellipsis}
+.pill select option{color:#12161c}
+.pill input::placeholder{color:#9aa1ab;font-weight:500}
+#pname{width:160px}
+@media(max-width:1400px){body:not(.home) header h1{display:none}}
+#ph{width:38px;padding:0;text-align:right;-moz-appearance:textfield}#ph::-webkit-inner-spin-button,#ph::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pill em{font-style:normal;color:#6b7380;font-size:13px;padding-right:14px;margin-left:-4px}
+.pill.btn{padding:0 18px;font-weight:600;gap:8px;min-height:44px}
+.pill.ic{width:44px;padding:0;justify-content:center;flex:none}
+#pcur{width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:12px;margin-left:-6px;display:none;box-shadow:0 0 0 3px #e6f8c4}
+#pcur.on{display:block}
+@media(max-width:700px){header h1{font-size:24px}.pills{margin-left:0}#pname{width:130px}}
 header h1 b{color:var(--ok)}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:calc(100dvh - 72px)}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}}
@@ -106,7 +123,7 @@ button.danger{border-color:var(--bad);color:#ffc2cf}
 .cur{font-size:12px;color:var(--ok)}
 body.home #app,body.home .tst,body:not(.home) .hm{display:none!important}
 body.home #bPat{display:none}
-#pname{width:200px}body:not(.home) #home{display:none}
+body:not(.home) #home{display:none}
 header h1{cursor:pointer}
 #home{padding:22px 16px 40px}
 .hw{max-width:1240px;margin:0 auto;display:grid;gap:22px}
@@ -133,6 +150,46 @@ header h1{cursor:pointer}
 .tile li{font-size:13px;background:#1a2029;border-radius:6px;padding:3px 8px;color:#cfd6df}
 .tf{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
 .tf .last{color:var(--ok)}
+/* écran de test : tout sur une page */
+body:not(.home){display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#app{display:block!important;position:relative;flex:1;min-height:0!important;overflow:hidden;background:#000}
+#stage{position:absolute!important;inset:0;min-height:0!important;align-self:stretch!important}
+#cv{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain;object-position:center!important}
+#empty{z-index:1}
+aside{position:absolute;z-index:3;top:12px;right:12px;width:350px;max-height:calc(100% - 88px);overflow:hidden;background:rgba(13,17,23,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;gap:10px;display:none}
+body.cam aside{display:grid}
+aside .hd h2{font-size:22px}
+aside .big{font-size:40px}
+#sparkBox{display:none}
+#metrics .m{padding:3px 0;grid-template-columns:10px minmax(0,1fr) auto;font-size:14px}
+#metrics .m b{font-size:21px}
+#metrics .m em{display:none}
+.res{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+.res div{padding:4px 8px!important}.res .sub{font-size:11px}.res b{font-size:24px!important}
+.tabs button{min-height:40px;font-size:13px}
+#steps .row button{min-height:40px;flex:1}
+#tip{padding:8px 10px;font-size:14px}
+#tip.warn{background:#3a2a08;color:#ffe2a6;border-color:var(--warn)}
+#howCard{position:absolute;z-index:3;top:12px;left:12px;max-width:min(420px,calc(100% - 350px));background:#fff;color:#12161c;border-radius:16px;padding:12px 44px 12px 14px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none}
+#howCard.on{display:block}
+#howCard #how{color:#12161c;font-size:14px}
+#howX{position:absolute;top:4px;right:4px;width:36px;min-height:36px;padding:0;border:0;background:transparent;color:#12161c;font-size:22px}
+#status{top:auto;bottom:76px;left:12px;z-index:3}
+#recdot{left:50%;right:auto;transform:translateX(-50%);z-index:3}
+#bar{z-index:3;bottom:12px}
+#bar button,#bar select{background:#fff!important;color:#12161c;border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.35);backdrop-filter:none}
+#bar button.rec{background:var(--bad)!important;color:#fff}
+.tabs button{font-size:12px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#steps .row button{white-space:nowrap;font-size:14px}
+@media(max-width:900px),(orientation:portrait){
+ #app{display:flex!important;flex-direction:column}
+ #stage{position:relative!important;inset:auto;flex:1}
+ aside{position:static;width:auto;max-height:none;border-radius:0;border:0;border-top:1px solid var(--line);background:#0d1117;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:16px}
+ aside .hd,#steps,#tip{grid-column:1/-1}
+ .tabs button{font-size:14px}
+ #howCard{max-width:calc(100% - 24px)}
+ #status{bottom:auto;top:12px}
+}
 #rtools{max-width:900px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 #report{max-width:900px;margin:0 auto;background:#0d1117;border:1px solid var(--line);border-radius:14px;padding:26px;display:grid;gap:18px}
 #report h1{font-size:44px;line-height:1}
@@ -158,14 +215,16 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
 </head>
 <body class="home">
 <header>
+  <button id="bHome" class="tst pill ic" aria-label="Retour à l’accueil" title="Accueil"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <h1 id="logo">Bilan <b>postural</b></h1>
-  <button id="bHome" class="tst">← Accueil</button>
-  <label>Patient <span class="cur" id="pcur"></span><input id="pname" placeholder="Nom du patient" autocomplete="off"></label>
-  <button id="bPat">Dossiers</button>
-  <label>Taille (cm)<input id="ph" type="number" inputmode="numeric" min="80" max="230" value="170" style="width:90px"></label>
-  <label class="tst">Test<select id="mode"></select></label>
-  <label class="tst">Côté filmé<select id="side"><option value="auto">Auto</option><option value="L">Gauche</option><option value="R">Droit</option></select></label>
-  <label class="hm">Précision<select id="model"><option value="lite">Rapide</option><option value="full">Précise</option></select></label>
+  <div class="pills">
+    <label class="pill"><span>Patient</span><input id="pname" placeholder="Nom du patient" autocomplete="off"><i id="pcur" title="Dossier enregistré"></i></label>
+    <button id="bPat" class="pill btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Dossiers</button>
+    <label class="pill"><span>Taille</span><input id="ph" type="number" inputmode="numeric" min="80" max="230" value="170"><em>cm</em></label>
+    <label class="pill tst"><span>Test</span><select id="mode"></select></label>
+    <label class="pill tst"><span>Côté</span><select id="side"><option value="auto">Auto</option><option value="L">Gauche</option><option value="R">Droit</option></select></label>
+    <label class="pill hm"><span>Précision</span><select id="model"><option value="lite">Rapide</option><option value="full">Précise</option></select></label>
+  </div>
 </header>
 <section id="home"><div class="hw">
   <div class="hh"><div><h2>Quel bilan aujourd’hui ?</h2><p class="sub" style="font-size:16px;margin:6px 0 0">Touchez un test : la caméra s’ouvre avec les mesures correspondantes.</p></div>
@@ -187,6 +246,7 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
       </div>
       <p class="note" id="liveNote"></p>
     </div></div>
+    <div id="howCard"><div id="how"></div><button id="howX" aria-label="Masquer la consigne">×</button></div>
     <div id="status"></div>
     <div id="recdot">● REC <span id="rect">0:00</span></div>
     <div id="bar" hidden>
@@ -194,6 +254,7 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
       <button id="bShot">Capturer</button>
       <button id="bFlip">Changer caméra</button>
       <button id="bMir">Miroir : oui</button>
+      <button id="bHow">Consigne</button>
       <button id="bReplay">Rejouer</button>
       <select id="rate" aria-label="Vitesse de lecture"><option value="1">Vitesse 1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select>
       <button id="bStop">Arrêter</button>
@@ -206,18 +267,16 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
       <div><h2 id="mName">—</h2><div class="sub" id="mSub"></div></div>
       <div class="num big" id="score">–<small></small></div>
     </div>
-    <div id="how"></div>
     <div id="steps" hidden>
       <div class="tabs" id="tabs"></div>
       <div class="res" id="res"></div>
-      <div class="row"><button id="bZero">Remettre l’étape à zéro</button><button class="pri" id="bMtRep">Voir le rapport</button></div>
+      <div class="row"><button id="bZero">Remettre à zéro</button><button class="pri" id="bMtRep">Rapport</button></div>
     </div>
     <div id="repsBox"><div class="sec">Répétitions <span id="repc">0</span></div><div id="reps"></div></div>
-    <div><div class="sec"><b id="sparkT">Courbe</b><span id="sparkV"></span></div><canvas id="spark"></canvas></div>
-    <div><div class="sec">En direct <span>valeur · repère</span></div><div id="metrics"></div></div>
+    <div id="sparkBox"><div class="sec"><b id="sparkT">Courbe</b><span id="sparkV"></span></div><canvas id="spark"></canvas></div>
+    <div><div class="sec">En direct <span>valeur</span></div><div id="metrics"></div></div>
     <div id="tip" class="good">Placez le patient dans le cadre</div>
-    <p class="note">Mesures estimées par vision artificielle sur une image 2D. Les repères sont indicatifs, réglables par le praticien, et ne constituent pas un diagnostic.</p>
-  </aside>
+    </aside>
 </div>
 
 <div id="rwrap">
@@ -464,14 +523,15 @@ try{const s=JSON.parse(localStorage.getItem('bp_prefs')||'{}');if(typeof s.mode=
 const savePrefs=()=>{try{localStorage.setItem('bp_prefs',JSON.stringify({mode:$('mode').value,h:$('ph').value,model:$('model').value}))}catch(e){}};
 function setMode(){S.mode=MODES.find(m=>m.id===$('mode').value)||MODES[0];S.base={};S.hist=[];resetSession();
  $('steps').hidden=!S.mode.seq;$('repsBox').hidden=!!S.mode.seq;if(S.mode.seq){S.mt={};S.mtImg={}}
- $('mName').textContent=S.mode.name;$('mSub').textContent='vue de '+S.mode.view+(S.mode.rep?' · comptage automatique':' · capture manuelle');
+ $('mName').textContent=S.mode.name.replace(' — bilan complet','');$('mSub').textContent='vue de '+S.mode.view+(S.mode.rep?' · comptage automatique':' · capture manuelle');
  if(!S.mode.seq){$('how').textContent=S.mode.how;$('how0').textContent=S.mode.how}
  $('sparkT').textContent=LBL[S.mode.primary]||'Courbe';renderReps();if(S.mode.seq)setStep(0);savePrefs()}
 function setStep(i){S.step=i;S.base.h0=null;const st=MT_STEPS[i],M=S.mode;M.metrics=st.metrics;M.primary=st.main;M.view=st.view;M.how=st.how;S.mtBuf=[];spark.length=0;
- $('how').textContent=(i+1)+'/4 · '+st.how;$('how0').textContent=st.how;$('mSub').textContent='étape '+(i+1)+' sur 4 · vue de '+st.view;$('sparkT').textContent=LBL[st.main];
+ $('how').textContent=st.how;if($('stage').classList.contains('on'))showHow();$('how0').textContent=st.how;$('mSub').textContent='étape '+(i+1)+' sur 4 · vue de '+st.view;$('sparkT').textContent=LBL[st.main];
  $('tabs').innerHTML=MT_STEPS.map((x,j)=>`<button data-i="${j}" class="${j===i?'on':''}">${x.l}</button>`).join('');renderMt()}
 function mtKeys(){return{flex:['flex'],ext:['ext'],incl:['inclG','inclD'],rot:['rotG','rotD']}[MT_STEPS[S.step].k]}
-function renderMt(){const act=mtKeys();$('res').innerHTML=MT_RES.map(([k,l])=>`<div class="${act.includes(k)?'on':''}"><span class="sub">${l}</span><b>${S.mt[k]!=null?f0(S.mt[k])+'°':'–'}</b></div>`).join('')}
+const SH={inclG:'Incl. gauche',inclD:'Incl. droite',rotG:'Rot. gauche',rotD:'Rot. droite'};
+function renderMt(){const act=mtKeys();$('res').innerHTML=MT_RES.map(([k,l0])=>{const l=SH[k]||l0;return `<div class="${act.includes(k)?'on':''}"><span class="sub">${l}</span><b>${S.mt[k]!=null?f0(S.mt[k])+'°':'–'}</b></div>`}).join('')}
 function updateMt(m){const st=MT_STEPS[S.step],v=m[st.main];if(v==null||isNaN(v))return;S.mtBuf.push(v);if(S.mtBuf.length>5)S.mtBuf.shift();const md=[...S.mtBuf].sort((a,b)=>a-b)[S.mtBuf.length>>1];
  const upd=(k,val)=>{if(val>0&&(S.mt[k]==null||val>S.mt[k])){S.mt[k]=val;const now=performance.now();if(now-(S.mtImg[k+'_t']||0)>250){S.mtImg[k]=snapshot();S.mtImg[k+'_t']=now}else S.mtImg[k+'_late']=true}};
  if(st.k==='flex')upd('flex',md);else if(st.k==='ext')upd('ext',md);else if(st.k==='incl'){upd('inclG',md);upd('inclD',-md)}else{upd('rotG',md);upd('rotD',-md)}}
@@ -487,10 +547,12 @@ async function renderHome(){let last={};
  $('regions').innerHTML=REG.map(([g,sub,r])=>`<div class="reg"><div class="rh">${fig(r)}<div><h3>${g}</h3><div class="sub">${sub}</div></div></div><div class="tiles">${MODES.filter(m=>m.grp===g).map(m=>{const v=m.seq?'4 étapes':m.view==='profil'?'Profil':'Face';
   return`<button class="tile${m.seq?' feat':''}" data-id="${m.id}"><div class="tt"><b>${m.name.replace(/ — (profil|face)$/,'').replace(' — bilan complet','')}${m.seq?'<br><span class="sub" style="font-family:Inter;font-size:13px;font-weight:500">bilan complet, tablette fixe</span>':''}</b><span class="bd${v==='Face'?' f':''}">${v}</span></div><ul>${(DATA[m.id]||[]).map(d=>`<li>${d}</li>`).join('')}</ul><div class="tf"><span>${m.seq?'Maximums retenus':m.rep?'Répétitions comptées':'Capture de la posture'}</span>${last[m.id]?`<span class="last">Dernier : ${dfr(last[m.id])}</span>`:''}</div></button>`}).join('')}</div></div>`).join('');
  const n=$('pname').value.trim();$('hpat').textContent=n?n+(S.pid?' · dossier':' · sans dossier'):'Aucun patient choisi'}
-function goHome(){if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');$('empty').hidden=false;$('bar').hidden=true;document.body.classList.add('home');renderHome();scrollTo(0,0)}
+function goHome(){if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');document.body.classList.remove('cam');$('empty').hidden=false;$('bar').hidden=true;document.body.classList.add('home');renderHome();scrollTo(0,0)}
 function goTest(id){$('mode').value=id;setMode();document.body.classList.remove('home');scrollTo(0,0)}
 $('regions').onclick=e=>{const t=e.target.closest('.tile');if(t)goTest(t.dataset.id)};
 $('bHome').onclick=goHome;$('logo').onclick=goHome;$('hPat').onclick=()=>$('bPat').click();
+function showHow(){$('howCard').classList.add('on');clearTimeout(showHow.t);showHow.t=setTimeout(()=>$('howCard').classList.remove('on'),12000)}
+$('howX').onclick=()=>$('howCard').classList.remove('on');$('bHow').onclick=()=>$('howCard').classList.contains('on')?$('howCard').classList.remove('on'):showHow();
 $('mode').onchange=setMode;$('ph').onchange=savePrefs;
 $('model').onchange=()=>{savePrefs();S.land=null;loadModel()};
 
@@ -528,14 +590,14 @@ function startFile(file){if(!file)return;
   vid.onloadeddata=()=>{showStage();resetSession();startRec();vid.play().catch(()=>status('Touchez Rejouer pour lancer la lecture'))};
   vid.onended=()=>{if(S.rec)stopRec()}}).catch(()=>{})}
 function stopSrc(){if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}vid.pause();if(vid.src&&vid.src.startsWith('blob:'))URL.revokeObjectURL(vid.src);vid.removeAttribute('src');vid.srcObject=null}
-function showStage(){$('stage').classList.add('on');$('empty').hidden=true;$('bar').hidden=false;$('bFlip').hidden=!S.live;$('bReplay').hidden=S.live;$('rate').hidden=S.live;S.smooth=null;S.lastT=-1}
+function showStage(){$('stage').classList.add('on');document.body.classList.add('cam');showHow();$('empty').hidden=true;$('bar').hidden=false;$('bFlip').hidden=!S.live;$('bReplay').hidden=S.live;$('rate').hidden=S.live;S.smooth=null;S.lastT=-1}
 $('bLive').onclick=startLive;
 $('bFilm').onclick=()=>$('fFilm').click();$('bFile').onclick=()=>$('fFile').click();
 $('fFilm').onchange=e=>{startFile(e.target.files[0]);e.target.value=''};$('fFile').onchange=e=>{startFile(e.target.files[0]);e.target.value=''};
 $('bFlip').onclick=()=>{S.facing=S.facing==='user'?'environment':'user';startLive()};
 $('bReplay').onclick=()=>{if(!S.fileMode)return;resetSession();vid.currentTime=0;vid.playbackRate=+$('rate').value;startRec();vid.play()};
 $('rate').onchange=()=>vid.playbackRate=+$('rate').value;
-$('bStop').onclick=()=>{if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');$('empty').hidden=false;$('bar').hidden=true;cx.clearRect(0,0,cv.width,cv.height)};
+$('bStop').onclick=()=>{if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');document.body.classList.remove('cam');$('empty').hidden=false;$('bar').hidden=true;cx.clearRect(0,0,cv.width,cv.height)};
 
 /* ---------- géométrie par image ---------- */
 function makeP(lms,W,H){
@@ -610,11 +672,6 @@ function draw(P,lms,m,o){
  for(const[n,k]of L)add(n,k);
  cx.font=`700 ${26*s}px "Barlow Condensed",Inter`;
  for(const[A,k]of lab){const x=S.mode.metrics.find(q=>q.k===k),txt=f0(m[k])+(x?x.u:'°');const w=cx.measureText(txt).width;const ok=o[k];cx.fillStyle='rgba(12,15,20,.8)';cx.fillRect(A.x+12*s,A.y-22*s,w+12*s,30*s);cx.fillStyle=ok===false?'#ff4d6d':ok===true?'#a6e635':'#fff';cx.fillText(txt,A.x+18*s,A.y)}
- // bandeau
- const bad=S.mode.metrics.filter(x=>o[x.k]===false).length;
- cx.fillStyle='rgba(12,15,20,.75)';cx.fillRect(0,0,cv.width,40*s);cx.fillStyle='#fff';cx.font=`600 ${20*s}px Inter`;
- cx.fillText(`${S.mode.seq?'Mobilité du tronc · '+MT_STEPS[S.step].l:S.mode.name}${S.mode.view==='profil'?(P.side==='L'?' · côté gauche':' · côté droit'):''}${S.rec?' · REC':''}`,12*s,27*s);
- if(!P.upright&&!S.ppc){cx.fillStyle='#ffb020';cx.fillText('Calibrage : demandez au patient de se tenir droit 1 s',12*s,62*s)}
 }
 
 /* ---------- panneau ---------- */
@@ -625,7 +682,8 @@ function panel(m,o,P){
  $('metrics').innerHTML=S.mode.metrics.map(x=>{const ok=o[x.k];const v=m[x.k];return`<div class="m ${ok===true?'ok':ok===false?'bad':''}"><i></i><span>${x.l}</span><b>${x.u==='cm'?f1(v):f0(v)}${x.u}</b><em>${x.ref}</em></div>`}).join('');
  const bad=S.mode.metrics.find(x=>o[x.k]===false&&x.tip)||S.mode.metrics.find(x=>o[x.k]===false);
  const tp=$('tip');
- if(bad){tp.className='';tp.textContent=bad.tip||(bad.l+' hors repère ('+bad.ref+')')}else{tp.className='good';tp.textContent=S.mode.rep?'Bonne position. Continuez le mouvement.':'Position dans les repères.'}
+ if(!S.ppc&&!P.upright){tp.className='warn';tp.textContent='Calibrage : demandez au patient de se tenir droit 1 seconde.'}else if(bad){tp.className='';tp.textContent=bad.tip||(bad.l+' hors repère ('+bad.ref+')')}else{tp.className='good';tp.textContent=S.mode.rep?'Bonne position. Continuez le mouvement.':'Position dans les repères.'}
+ $('mSub').textContent=(S.mode.seq?'Étape '+(S.step+1)+'/4 · ':'')+'vue de '+S.mode.view+(S.mode.view==='profil'?(P.side==='L'?' · côté gauche':' · côté droit'):'');
  $('sparkV').textContent=f0(m[S.mode.primary])+(unitOf(S.mode.primary)||'°')+' maintenant';
  if(S.rec)$('rect').textContent=fmtT((performance.now()-S.recT0)/1000);
  if(S.mode.seq)renderMt();
@@ -776,8 +834,8 @@ openDB().then(d=>{DB.db=d;DB.ok=true;renderHome();try{navigator.storage&&navigat
 const dfr=iso=>new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
 const age=b=>{if(!b)return'';const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return isNaN(a)?'':a+' ans'};
 const vtxt=v=>(v.u==='cm'||v.u==='°'&&Math.abs(v.v)<10?f1(v.v):f0(v.v))+(v.u?(v.u==='/100'?'/100':' '+v.u):'');
-function setPatient(p){setTimeout(()=>document.body.classList.contains('home')&&renderHome(),0);if(p&&p.id!==S.pid&&S.mode.seq){S.mt={};S.mtImg={};renderMt()}S.pid=p?p.id:null;$('pcur').textContent=p?'· dossier':'';if(p){$('pname').value=p.name;if(p.h)$('ph').value=p.h;savePrefs()}}
-$('pname').oninput=()=>{if(S.pid){S.pid=null;$('pcur').textContent=''}$('hpat').textContent=$('pname').value.trim()||'Aucun patient choisi'};
+function setPatient(p){setTimeout(()=>document.body.classList.contains('home')&&renderHome(),0);if(p&&p.id!==S.pid&&S.mode.seq){S.mt={};S.mtImg={};renderMt()}S.pid=p?p.id:null;$('pcur').classList.toggle('on',!!p);if(p){$('pname').value=p.name;if(p.h)$('ph').value=p.h;savePrefs()}}
+$('pname').oninput=()=>{if(S.pid){S.pid=null;$('pcur').classList.remove('on')}$('hpat').textContent=$('pname').value.trim()||'Aucun patient choisi'};
 let selP=null,armed=null;
 const arm=(b,key,fn)=>{if(armed===key){armed=null;fn()}else{armed=key;b.textContent='Confirmer ?';setTimeout(()=>{if(armed===key){armed=null;renderDetail()}},4000)}};
 async function renderPList(){if(!DB.ok){$('pList').innerHTML='';return}const q=$('pSearch').value.trim().toLowerCase();const ps=(await getAll('patients')).sort((a,b)=>a.name.localeCompare(b.name,'fr'));const bs=await getAll('bilans');
