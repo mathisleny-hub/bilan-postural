@@ -722,7 +722,9 @@ function startFile(file){if(!file)return;
 function stopSrc(){if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}vid.pause();if(vid.src&&vid.src.startsWith('blob:'))URL.revokeObjectURL(vid.src);vid.removeAttribute('src');vid.srcObject=null}
 function showStage(){$('stage').classList.add('on');document.body.classList.add('cam');showHow();$('empty').hidden=true;$('bar').hidden=false;$('bFlip').hidden=!S.live;$('bReplay').hidden=S.live;$('rate').hidden=S.live;S.smooth=null;S.lastT=-1}
 $('bLive').onclick=startLive;
-$('bFilm').onclick=()=>$('fFilm').click();$('bFile').onclick=()=>$('fFile').click();
+$('bFilm').onclick=()=>$('fFilm').click();
+// « Filmer une vidéo » ne sert que là où la caméra live est bloquée (aperçu intégré dans un cadre)
+$('bFilm').hidden=window.self===window.top&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);$('bFile').onclick=()=>$('fFile').click();
 $('fFilm').onchange=e=>{startFile(e.target.files[0]);e.target.value=''};$('fFile').onchange=e=>{startFile(e.target.files[0]);e.target.value=''};
 $('bFlip').onclick=()=>{S.facing=S.facing==='user'?'environment':'user';startLive()};
 $('bReplay').onclick=()=>{if(!S.fileMode)return;resetSession();vid.currentTime=0;vid.playbackRate=+$('rate').value;startRec();vid.play()};
