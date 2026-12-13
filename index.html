@@ -27,7 +27,12 @@ button.pri{background:var(--ok);color:#06141b;border-color:var(--ok)}
 .go{width:100%;min-height:44px;background:#eef1f5;color:#0b0f15;border-color:#eef1f5;font-weight:700;font-size:15px}
 .go.on{background:#ff4d6d;border-color:#ff4d6d;color:#fff}
 #zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
-#zoom.on{display:flex}#zoom img{width:100%;height:100%;object-fit:contain}
+#zoom.on{display:flex}
+#calBox{position:fixed;inset:0;z-index:45;background:rgba(5,7,10,.6);display:none;align-items:center;justify-content:center;padding:16px}
+#calBox.on{display:flex}#calBox .abox{background:#121821;border:1px solid #2a323e;border-radius:16px;padding:18px;width:min(380px,100%);display:grid;gap:12px}
+#calBox h3{margin:0}#calBox label{display:grid;gap:6px;font-size:14px;color:#8c96a5}#calBox input{min-height:46px;border-radius:12px;border:1px solid #2a323e;background:#0b0f15;color:#eef1f5;font-size:18px;padding:0 12px}
+#calBox .row{display:flex;gap:8px}#calBox .row button{flex:1;min-height:46px}
+#rel{font-size:12px;font-weight:600;margin-top:2px}#rel i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}#zoom img{width:100%;height:100%;object-fit:contain}
 #zoom button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;font-size:22px;background:#eef1f5;color:#0b0f15;border:0}
 #zoom .cap{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#eef1f5;font-size:15px}
 #report .shots img{cursor:zoom-in}
@@ -265,7 +270,7 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
     <label class="pill"><span>Taille</span><input id="ph" type="number" inputmode="numeric" min="80" max="230" placeholder="—"><em>cm</em></label>
     <label class="pill tst"><span>Test</span><select id="mode"></select></label>
     <label class="pill tst"><span>Côté</span><select id="side"><option value="auto">Auto</option><option value="L">Gauche</option><option value="R">Droit</option></select></label>
-    <label class="pill hm"><span>Précision</span><select id="model"><option value="lite">Rapide</option><option value="full">Précise</option></select></label>
+    <label class="pill hm"><span>Précision</span><select id="model"><option value="lite">Rapide</option><option value="full" selected>Précise</option><option value="heavy">Maximale (plus lente)</option></select></label>
   </div>
 </header>
 <section id="home"><div class="hw">
@@ -296,6 +301,7 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
       <button id="bShot">Capturer</button>
       <button id="bFlip">Changer caméra</button>
       <button id="bMir" hidden>Miroir : oui</button>
+      <button id="bCal">Étalonner</button>
       <button id="bHow">Consigne</button>
       <button id="bReplay">Rejouer</button>
       <select id="rate" aria-label="Vitesse de lecture"><option value="1">Vitesse 1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select>
@@ -306,7 +312,7 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
   </div>
   <aside>
     <div class="hd">
-      <div><h2 id="mName">—</h2><div class="sub" id="mSub"></div></div>
+      <div><h2 id="mName">—</h2><div class="sub" id="mSub"></div><div id="rel"></div></div>
       <div class="num big" id="score">–<small></small></div>
     </div>
     <div id="steps" hidden>
@@ -340,6 +346,7 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
  <div class="lbl">Préférence directionnelle</div><div class="seg" id="annD"><button data-v="soul">Soulage / centralise</button><button data-v="agg">Aggrave / périphérise</button></div>
  <div class="row"><button id="annClr">Effacer la branche</button><button class="pri" id="annOk">OK</button></div></div></div>
 <div id="zoom" role="dialog" aria-label="Photo en grand"><img alt=""><div class="cap"></div><button aria-label="Fermer">✕</button></div>
+<div id="calBox"><div class="abox"><h3>Étalonnage</h3><label>Longueur réelle de l’objet (cm)<input id="calCm" type="number" inputmode="decimal" min="1" step="0.5" value="100"></label><div class="row"><button id="calNo">Annuler</button><button class="pri" id="calOk">Valider</button></div></div></div>
 <div id="pwrap"><div id="pbox">
   <div class="hd"><h2 style="font-size:32px">Dossiers patients</h2><button id="pClose">Fermer</button></div>
   <p class="note" id="pNote">Les dossiers restent uniquement sur cette tablette, rien n’est envoyé sur internet. Sauvegardez-les régulièrement dans un fichier.</p>
@@ -635,8 +642,13 @@ const S={faceN:0,armed:false,mta:{},mode:MODES[0],land:null,src:null,stream:null
 document.addEventListener('touchstart',()=>{},{passive:true});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.tile');if(!b)return;b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),180)},true);
 const cv=$('cv'),cx=cv.getContext('2d'),vid=$('vid');
+const cvY=e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width/cv.width,r.height/cv.height),oy=r.top+(r.height-cv.height*k)/2;return(e.clientY-oy)/k};
 const cvX=e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width/cv.width,r.height/cv.height),ox=r.left+(r.width-cv.width*k)/2;return(e.clientX-ox)/k};
 let plDrag=null;
+cv.addEventListener('pointerdown',e=>{if(!S.cal)return;e.stopImmediatePropagation();S.cal.pts.push({x:cvX(e),y:cvY(e)});if(S.cal.pts.length===2)$('calBox').classList.add('on');else toast('Touchez l’autre extrémité')},true);
+$('bCal').onclick=()=>{S.cal={pts:[]};toast('Objet dans le plan du patient : touchez ses 2 extrémités')};
+$('calNo').onclick=()=>{S.cal=null;$('calBox').classList.remove('on')};
+$('calOk').onclick=()=>{const c=+$('calCm').value,[a,b]=S.cal?S.cal.pts:[];if(!(c>0)||!b)return;S.ppcMan=Math.hypot(b.x-a.x,b.y-a.y)/c;S.cal=null;$('calBox').classList.remove('on');$('bCal').textContent='Étalonné ✓';toast('Échelle étalonnée')};
 cv.addEventListener('pointerdown',e=>{const k=plKey(),o=k&&S.pl&&S.pl[k];if(!o||o.cur==null)return;const x=cvX(e);if(Math.abs(x-o.cur)<cv.width*.07){plDrag=k;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
 cv.addEventListener('pointermove',e=>{if(!plDrag)return;const o=S.pl[plDrag];o.man=o.cur=Math.max(0,Math.min(cv.width,cvX(e)));if(vid.paused&&cur.P)try{cur.drawn=false}catch(_){}});
 cv.addEventListener('pointerup',()=>{plDrag=null});cv.addEventListener('pointercancel',()=>{plDrag=null});
@@ -647,10 +659,11 @@ const status=t=>$('status').textContent=t||'';
 // sélection du mode
 $('mode').innerHTML=['Dos','Membre supérieur','Membre inférieur'].map(g=>`<optgroup label="${g}">`+MODES.map(m=>m.grp===g&&!m.hidden?`<option value="${m.id}">${m.name}</option>`:'').join('')+'</optgroup>').join('');
 try{const s=JSON.parse(localStorage.getItem('bp_prefs')||'{}');if(typeof s.mode==='string'&&MODES.some(m=>m.id===s.mode&&!m.hidden))$('mode').value=s.mode;if(s.model)$('model').value=s.model}catch(e){}
+if(window.self!==window.top){const o=$('model').querySelector('option[value=heavy]');if(o)o.remove();if(!$('model').value)$('model').value='full'}
 const savePrefs=()=>{try{localStorage.setItem('bp_prefs',JSON.stringify({mode:$('mode').value,model:$('model').value}))}catch(e){}};
 function applyMask(){const on=!!S.mode.mask;if(S.land&&S.land.setOptions&&S.maskOn!==on){S.maskOn=on;try{const r=S.land.setOptions({outputSegmentationMasks:on});r&&r.catch&&r.catch(()=>{})}catch(e){}}}
 function setMode(){S.pl=null;S.faceLk=null;S.sideLk=null;S.armed=false;S.mode=MODES.find(m=>m.id===$('mode').value)||MODES[0];document.body.classList.toggle('seq',!!S.mode.seq);document.body.classList.toggle('dense',S.mode.metrics.length>7);S.rcE=null;S.rcC=null;applyMask();S.base={};S.hist=[];resetSession();
- $('steps').hidden=!S.mode.seq;$('repsBox').hidden=!!S.mode.seq||!S.mode.rep;if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.curvN=0}
+ $('steps').hidden=!S.mode.seq;$('repsBox').hidden=!!S.mode.seq||!S.mode.rep;if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.rp={};S.curvN=0}
  $('mName').textContent=S.mode.name.replace(' — bilan complet','');$('mSub').textContent='vue de '+S.mode.view+(S.mode.rep?' · comptage automatique':' · capture manuelle');
  if(!S.mode.seq){$('how').textContent=S.mode.how;$('how0').textContent=S.mode.how}
  $('sparkT').textContent=LBL[S.mode.primary]||'Courbe';renderReps();if(S.mode.seq)setStep(0);savePrefs()}
@@ -665,18 +678,25 @@ function renderMt(){const act=mtKeys();$('star').innerHTML='<span class="sub">É
 const CURV_K=['kyph','lord','fC','fL','curvS'];
 function stepKeys(k){return k==='curv'?CURV_K:k==='flex'?['flex','curvF','dds']:mtKeys()}
 function goBtn(){const b=$('bGo');if(!b)return;b.classList.toggle('on',!!S.armed);b.textContent=S.armed?(S.step<MT_STEPS.length-1?'■ Terminer et passer à l’étape suivante':'■ Terminer le test'):'▶ Démarrer le test'}
+// chaque répétition : on garde son maximum ; la valeur retenue est la moyenne des 3 dernières
+function rpOf(k){const R=S.rp||(S.rp={});return R[k]||(R[k]={pk:[],mx:null,best:null})}
+function rpEnd(k){const r=rpOf(k);if(r.mx!=null&&r.mx>10){r.pk.push(r.mx);if(r.pk.length>3)r.pk.shift();S.mt[k]=r.pk.reduce((a,b)=>a+b,0)/r.pk.length}r.mx=null}
+function rpFlush(){if(S.rp)for(const k in S.rp)rpEnd(k)}
 function updateMt(m,P){const st=MT_STEPS[S.step];if(!S.armed||(P&&!P.trunkOk))return;
  if(st.k==='curv'){if(m.kyph==null||isNaN(m.kyph)||Math.abs(m.trunk)>=12)return;if(!S.curvN)S.curvN=performance.now();if(performance.now()-S.curvN<3000)return;
   S.mt.kyph=m.kyph;S.mt.lord=m.lord;S.mt.fC=m.fC;S.mt.fL=m.fL;if(m.curv!=null)S.mt.curvS=m.curv;const now=performance.now();if(now-(S.mtImg.curv_t||0)>1000){S.mtImg.curv=snapshot();S.mtImg.curv_t=now;renderMt()}return}
  if(st.k==='flex'&&m.curv!=null&&!isNaN(m.curv)&&m.flex>20&&(S.mt.curvF==null||m.curv>S.mt.curvF))S.mt.curvF=m.curv;
  if(st.k==='flex'&&m.dds!=null&&!isNaN(m.dds)&&m.flex>20&&(S.mt.dds==null||m.dds<S.mt.dds))S.mt.dds=m.dds;
  let v=m[st.main];if(v==null||isNaN(v))return;if(st.k==='flex'||st.k==='ext')v=Math.abs(v);S.mtBuf.push(v);if(S.mtBuf.length>5)S.mtBuf.shift();const md=[...S.mtBuf].sort((a,b)=>a-b)[S.mtBuf.length>>1];
- const upd=(k,val)=>{if(val>0&&(S.mt[k]==null||val>S.mt[k])){S.mt[k]=val;const now=performance.now();if(now-(S.mtImg[k+'_t']||0)>250){S.mtImg[k]=snapshot();S.mtImg[k+'_t']=now}else S.mtImg[k+'_late']=true}};
+ const upd=(k,val)=>{const r=rpOf(k),thr=8;
+  if(r.wait){if(val<thr*1.5)r.wait=false}else if(r.mx!=null&&val<Math.max(thr,r.mx*.5)){rpEnd(k);r.wait=true}else if(val>thr&&(r.mx==null||val>r.mx))r.mx=val;
+  if(val>thr&&(r.best==null||val>r.best)){r.best=val;const now=performance.now();if(now-(S.mtImg[k+'_t']||0)>250){S.mtImg[k]=snapshot();S.mtImg[k+'_t']=now}}
+  S.mt[k]=r.pk.length?r.pk.reduce((a,b)=>a+b,0)/r.pk.length:r.mx??S.mt[k]};
  if(st.k==='flex')upd('flex',md);else if(st.k==='ext')upd('ext',md);else if(st.k==='incl'){upd('inclG',md);upd('inclD',-md)}else{upd('rotG',md);upd('rotD',-md)}}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setStep(+b.dataset.i)};
-$('bGo').onclick=()=>{if(!S.armed){toast('Test démarré');S.pl=null;const st=MT_STEPS[S.step].k;for(const k of stepKeys(st)){delete S.mt[k];delete S.mtImg[k]}if(st==='curv')delete S.mtImg.curv;S.curvN=0;S.rcE=null;S.mtBuf=[];S.armed=true;goBtn();renderMt()}
- else{S.armed=false;if(S.step<MT_STEPS.length-1)setStep(S.step+1);else{goBtn();renderMt()}}};
-$('bZero').onclick=()=>{toast('Étape remise à zéro');S.pl=null;const st=MT_STEPS[S.step].k;for(const k of st==='curv'?CURV_K:mtKeys()){delete S.mt[k];delete S.mtImg[k]}if(st==='curv'){delete S.mtImg.curv;S.curvN=0;S.rcE=null}if(st==='flex')delete S.mt.curvF;S.mtBuf=[];renderMt()};
+$('bGo').onclick=()=>{if(!S.armed){toast('Test démarré');S.pl=null;const st=MT_STEPS[S.step].k;for(const k of stepKeys(st)){delete S.mt[k];delete S.mtImg[k];if(S.rp)delete S.rp[k]}if(st==='curv')delete S.mtImg.curv;S.curvN=0;S.rcE=null;S.mtBuf=[];S.armed=true;goBtn();renderMt()}
+ else{rpFlush();S.armed=false;if(S.step<MT_STEPS.length-1)setStep(S.step+1);else{goBtn();renderMt()}}};
+$('bZero').onclick=()=>{toast('Étape remise à zéro');S.pl=null;const st=MT_STEPS[S.step].k;if(S.rp)for(const k of stepKeys(st))delete S.rp[k];for(const k of st==='curv'?CURV_K:mtKeys()){delete S.mt[k];delete S.mtImg[k]}if(st==='curv'){delete S.mtImg.curv;S.curvN=0;S.rcE=null}if(st==='flex')delete S.mt.curvF;S.mtBuf=[];renderMt()};
 $('bMtRep').onclick=()=>openReport();
 const DATA={es:['Angle tête–épaule','Inclinaison du tronc','Fil à plomb stabilisé','Oreille, épaule, hanche, genou : écart en cm et en degrés','Flexion du genou'],rc:['Cyphose','Lordose','Flèches','Courbure en flexion'],mt:['Courbures : cyphose, lordose, flèches','Flexion, extension','Inclinaison G / D','Rotation G / D','Étoile de Maigne annotable'],pp:['Angle tête–épaule','Avancée de la tête','Inclinaison du tronc','Ligne de gravité','Flexion du genou'],pf:['Inclinaison des épaules','Inclinaison du bassin','Inclinaison de la tête','Décalage latéral','Axe des genoux'],ft:['Inclinaison du tronc','Angle de hanche','Distance doigts–sol','Genoux tendus'],il:['Inclinaison G / D','Doigts–sol G / D','Bascule du bassin'],sq:['Angle genou et hanche','Tronc / tibia','Levée du talon','Tempo','Score /100'],sf:['Valgus G / D','Bassin','Décalage latéral','Profondeur'],uni:['Temps de tenue','Chute du bassin','Valgus du genou d’appui','Oscillations'],fe:['Flexion de l’épaule','Extension du coude','Compensation du tronc'],ab:['Abduction G / D','Asymétrie','Haussement d’épaule','Inclinaison du tronc']};
 const REG=[['Dos','Rachis et posture','dos'],['Membre supérieur','Épaules','sup'],['Membre inférieur','Genoux, hanches, équilibre','inf']];
@@ -687,7 +707,23 @@ async function renderHome(){let last={};
  $('regions').innerHTML=REG.map(([g,sub,r])=>`<div class="reg"><div class="rh">${fig(r)}<div><h3>${g}</h3><div class="sub">${sub}</div></div></div><div class="tiles">${MODES.filter(m=>m.grp===g&&!m.hidden).map(m=>{if(0)return`<div class="tile"><div class="tt"><b>Posture statique</b><span class="bd">Profil ou face</span></div><ul><li>Tête et épaules</li><li>Inclinaison du tronc</li><li>Bassin</li><li>Ligne de gravité</li><li>Axe des genoux</li></ul><div class="row" style="flex-wrap:nowrap"><button class="pill btn" style="flex:1;justify-content:center" data-id="pp">De profil</button><button class="pill btn" style="flex:1;justify-content:center" data-id="pf">De face</button></div><div class="tf"><span>Capture de la posture</span>${last.pp||last.pf?`<span class="last">Dernier : ${dfr([last.pp,last.pf].filter(Boolean).sort().pop())}</span>`:''}</div></div>`;const v=m.seq?MT_STEPS.length+' étapes':m.view==='profil'?'Profil':'Face';
   return`<button class="tile${m.seq?' feat':''}" data-id="${m.id}"><div class="tt"><b>${m.name.replace(/ — (profil|face)$/,'').replace(' — bilan complet','')}${m.seq?'<br><span class="sub" style="font-family:Inter;font-size:13px;font-weight:500">bilan complet, tablette fixe</span>':''}</b><span class="bd${v==='Face'?' f':''}">${v}</span></div><ul>${(DATA[m.id]||[]).map(d=>`<li>${d}</li>`).join('')}</ul><div class="tf"><span>${m.seq?'Maximums retenus':m.rep?'Répétitions comptées':'Capture de la posture'}</span>${last[m.id]?`<span class="last">Dernier : ${dfr(last[m.id])}</span>`:''}</div></button>`}).join('')}</div></div>`).join('');
  const n=$('pname').value.trim();$('hpat').textContent=n?n+(S.pid?' · dossier':' · sans dossier'):'Aucun patient choisi'}
-function goHome(){if(S.saved){S.saved=false;setPatient(null);$('pname').value='';$('ph').value='';S.ppc=null;$('hpat').textContent='Aucun patient choisi';if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.curvN=0}}if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');document.body.classList.remove('cam');$('empty').hidden=false;$('bar').hidden=true;document.body.classList.add('home');renderHome();scrollTo(0,0)}
+// fiabilité : cadrage, angle de la caméra, visibilité des points, lumière (sur les 2 dernières secondes)
+const lumC=document.createElement('canvas');lumC.width=32;lumC.height=18;
+function relCheck(P){const now=performance.now(),p=P.p,g=P.g;let why='';
+ if(!P.inFrame)why='Corps coupé : reculez la tablette, de la tête aux pieds';
+ else{const ks=['sh','hip','kn','an'].map(g),mv=ks.reduce((a,q)=>a+q.v,0)/ks.length;
+  const sw=Math.abs(p('shL').x-p('shR').x),tl=Math.hypot(...['x','y'].map(c=>mid(p('shL'),p('shR'))[c]-mid(p('hipL'),p('hipR'))[c]))||1,r=sw/tl,st=S.mode.seq?MT_STEPS[S.step].k:'',upr=Math.abs(vang(mid(p('shL'),p('shR')),mid(p('hipL'),p('hipR'))))<20;
+  if(mv<.6)why='Points peu visibles : lumière de face, vêtements près du corps';
+  else if(upr&&st!=='rot'&&S.mode.view==='profil'&&r>.45)why='Caméra pas tout à fait de profil : placez-la à 90°';
+  else if(upr&&st!=='rot'&&S.mode.view==='face'&&r<.4)why='Caméra pas tout à fait de face';}
+ if(!why&&now-(S.lumT||0)>1000){S.lumT=now;try{const c=lumC.getContext('2d',{willReadFrequently:true});c.drawImage(vid,0,0,32,18);const d=c.getImageData(0,0,32,18).data;let all=0,mid0=0,n0=0;for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2],x=(i/4)%32,y=Math.floor(i/128);all+=l;if(x>10&&x<22&&y>3&&y<15){mid0+=l;n0++}}all/=576;mid0/=n0;S.lum=all<45?'Image trop sombre : ajoutez de la lumière':all-mid0>55?'Contre-jour : évitez la fenêtre derrière le patient':''}catch(e){S.lum=''}}
+ if(!why)why=S.lum||'';
+ const h=S.relH||(S.relH=[]);h.push([now,why]);while(h.length&&now-h[0][0]>2000)h.shift();
+ const bad=h.filter(x=>x[1]),fr=bad.length/h.length;let top='';if(fr>.5){const c={};for(const[,w]of bad)c[w]=(c[w]||0)+1;top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]}
+ S.relWhy=top;const lv=fr>.5?['faible','#ff4d6d']:fr>.15?['moyenne','#ffb020']:['bonne','#5fa9c9'];
+ if(now-(S.relT||0)>400){S.relT=now;$('rel').innerHTML=`<i style="background:${lv[1]}"></i><span style="color:${lv[1]}">Fiabilité ${lv[0]}</span>`}}
+function drawCal(){if(!S.cal||!S.cal.pts.length)return;const s=cv.width/900;cx.fillStyle='#ffb020';cx.strokeStyle='#ffb020';cx.lineWidth=3*s;cx.beginPath();S.cal.pts.forEach((q,i)=>{i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)});cx.stroke();for(const q of S.cal.pts){cx.beginPath();cx.arc(q.x,q.y,8*s,0,7);cx.fill()}}
+function goHome(){S.ppcMan=null;S.cal=null;$('bCal').textContent='Étalonner';if(S.saved){S.saved=false;setPatient(null);$('pname').value='';$('ph').value='';S.ppc=null;$('hpat').textContent='Aucun patient choisi';if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.rp={};S.curvN=0}}if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');document.body.classList.remove('cam');$('empty').hidden=false;$('bar').hidden=true;document.body.classList.add('home');renderHome();scrollTo(0,0)}
 function goTest(id){$('mode').value=id;setMode();document.body.classList.remove('home');scrollTo(0,0)}
 $('regions').onclick=e=>{const t=e.target.closest('[data-id]');if(t)goTest(t.dataset.id)};
 $('bHome').onclick=goHome;$('logo').onclick=goHome;$('hPat').onclick=()=>$('bPat').click();
@@ -704,11 +740,11 @@ async function loadModel(){
   const V=window.Vision;if(!V)throw new Error('bibliothèque non chargée');
   const base=new URL('.',document.baseURI).href;
   const fs=await V.FilesetResolver.forVisionTasks(base+'wasm');
-  const key=$('model').value==='full'?'full':'lite';
+  const key=['lite','full','heavy'].includes($('model').value)?$('model').value:'full';
   let buf=null;
   try{const r=await fetch(base+'pose_landmarker_'+key+'.task');if(r.ok&&!(r.headers.get('content-type')||'').includes('html'))buf=new Uint8Array(await r.arrayBuffer())}catch(e){}
   if(!buf){
-  if(!(window.POSE_MODEL&&window.POSE_MODEL[key])){status('Chargement du modèle de suivi ('+(key==='full'?'9':'6')+' Mo)…');await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=base+'model_'+key+'.js';sc.onload=ok;sc.onerror=()=>ko(new Error('modèle introuvable'));document.head.appendChild(sc)})}
+  if(!(window.POSE_MODEL&&window.POSE_MODEL[key])){status('Chargement du modèle de suivi ('+({lite:6,full:9,heavy:30}[key])+' Mo)…');await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=base+'model_'+key+'.js';sc.onload=ok;sc.onerror=()=>ko(new Error('modèle introuvable'));document.head.appendChild(sc)})}
   const b64=window.POSE_MODEL[key],bin=atob(b64);buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);}
   let lm;const opt=d=>({baseOptions:{modelAssetBuffer:buf,delegate:d},runningMode:'VIDEO',numPoses:1,outputSegmentationMasks:!!S.mode.mask,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
   try{lm=await V.PoseLandmarker.createFromOptions(fs,opt('GPU'));S.dlg='GPU'}catch(e){console.warn('GPU indisponible',e);lm=await V.PoseLandmarker.createFromOptions(fs,opt('CPU'));S.dlg='CPU'}console.log('modèle prêt',S.dlg);
@@ -760,7 +796,7 @@ function makeP(lms,W,H){
  const upright=Math.abs(vang(sh,hp))<8&&kn>165&&Math.abs(p('anL').y-p('anR').y)<H*.03;
  const hpx=(heY-nose.y)/0.92,hcm=+$('ph').value||170;
  if(upright&&hpx>H*.2){const v=hpx/hcm;S.ppc=S.ppc?S.ppc*.9+v*.1:v}
- const ppc=S.ppc||(hpx/hcm);
+ const ppc=S.ppcMan||S.ppc||(hpx/hcm);
  const w=S.wsm?n=>S.wsm[I[n]]:null;
  return{p,g,pt,w,side,face,lr,inFrame,trunkOk,floor:heY,upright,cm:px=>px/ppc,base:S.base,hist:S.hist,W,H}}
 
@@ -791,7 +827,7 @@ function loop(){
  const P=makeP(lms,W,H);
  const m=S.mode.compute(P);if(S.mode.derive)S.mode.derive(m);
  const o=evalM(m);cur={m,o,P,lms,drawn:true};
- draw(P,lms,m,o);
+ draw(P,lms,m,o);drawCal();relCheck(P);
  if(S.mode.seq)updateMt(m,P);
  panel(m,o,P);
  if(S.rec)record(t,m,o);
@@ -831,7 +867,7 @@ function panel(m,o,P){
  $('metrics').innerHTML=S.mode.metrics.map(x=>{const ok=o[x.k];const v=m[x.k];return`<div class="m ${ok===true?'ok':ok===false?'bad':''}"><i></i><span>${x.l}</span><b>${x.u==='cm'?f1(v):f0(v)}${x.u}</b><em>${x.ref}</em></div>`}).join('');
  const bad=S.mode.metrics.find(x=>o[x.k]===false&&x.tip)||S.mode.metrics.find(x=>o[x.k]===false);
  const tp=$('tip');
- if(!P.inFrame){tp.className='';tp.textContent='Le patient sort du cadre : reculez la tablette pour le voir de la tête aux pieds.'}else if(!$('ph').value&&S.mode.metrics.some(x=>x.u==='cm')){tp.className='warn';tp.textContent='Indiquez la taille du patient en haut pour avoir les mesures en cm.'}else if(S.mode.seq&&!S.armed){tp.className='warn';tp.textContent='Placez le patient, puis appuyez sur « Démarrer le test ».'}else if(!S.ppc&&!P.upright){tp.className='warn';tp.textContent='Calibrage : demandez au patient de se tenir droit 1 seconde.'}else if(bad){tp.className='';tp.textContent=bad.tip||(bad.l+' hors repère ('+bad.ref+')')}else{tp.className='good';tp.textContent=S.mode.rep?'Bonne position. Continuez le mouvement.':'Position dans les repères.'}
+ if(S.relWhy){tp.className='';tp.textContent=S.relWhy}else if(!$('ph').value&&!S.ppcMan&&S.mode.metrics.some(x=>x.u==='cm')){tp.className='warn';tp.textContent='Indiquez la taille du patient en haut pour avoir les mesures en cm.'}else if(S.mode.seq&&!S.armed){tp.className='warn';tp.textContent='Placez le patient, puis appuyez sur « Démarrer le test ».'}else if(!S.ppc&&!P.upright){tp.className='warn';tp.textContent='Calibrage : demandez au patient de se tenir droit 1 seconde.'}else if(bad){tp.className='';tp.textContent=bad.tip||(bad.l+' hors repère ('+bad.ref+')')}else{tp.className='good';tp.textContent=S.mode.rep?'Bonne position. Continuez le mouvement.':'Position dans les repères.'}
  $('mSub').textContent=(S.mode.seq?'Étape '+(S.step+1)+'/'+MT_STEPS.length+' · ':'')+'vue de '+S.mode.view+(S.mode.view==='profil'?(P.side==='L'?' · côté gauche':' · côté droit'):'');
  $('sparkV').textContent=f0(m[S.mode.primary])+(unitOf(S.mode.primary)||'°')+' maintenant';
  if(S.rec)$('rect').textContent=fmtT((performance.now()-S.recT0)/1000);
@@ -975,7 +1011,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.
 let stDown=null;$('star').addEventListener('pointerdown',e=>{stDown=[e.clientX,e.clientY]});
 $('star').addEventListener('pointerup',e=>{if(!stDown||Math.hypot(e.clientX-stDown[0],e.clientY-stDown[1])>12)return;stDown=null;const k=hitBranch($('star').querySelector('svg'),e);if(k){e.preventDefault();openAnn(k)}});
 $('report').addEventListener('click',e=>{if(S.viewing||!S.mode.seq)return;const svg=e.target.closest&&e.target.closest('.star svg');const k=svg&&hitBranch(svg,e);if(k)openAnn(k)});
-function openMtReport(){
+function openMtReport(){rpFlush();
  const name=$('pname').value.trim()||'Patient',date=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),v=S.mt;
  const sym=(a,b)=>v[a]!=null&&v[b]!=null?f0(Math.abs(v[a]-v[b]))+'°':'–';
  const an=S.mta,star=starSVG(v,[],420,an,true)+STAR_LEG+'<div class="sub annhint" style="text-align:center;margin-top:4px">Touchez une branche pour noter restriction, douleur et préférence</div>';
@@ -991,7 +1027,7 @@ function openMtReport(){
  $('report').innerHTML=`
  <div class="hd"><div><div class="sub">${date} · ${$('ph').value?'taille '+esc($('ph').value)+' cm':'taille non renseignée'}</div><h1>${esc(name)}</h1><div style="font-size:18px">Mobilité du tronc et courbures</div></div></div>
  <div class="star" style="grid-template-columns:minmax(0,330px) minmax(0,1fr)"><div>${star}</div><div><div class="scroll"><table><thead><tr><th>Mouvement</th><th>Ampl.</th><th>Restriction</th><th>Douleur</th><th>Préf.</th></tr></thead><tbody>
- ${MT_RES.map(([k,l])=>`<tr><td>${l}</td><td class="okc">${v[k]!=null?f0(v[k])+'°':'–'}</td><td${an[k]&&an[k].r?' style="color:#f5a524;font-weight:700"':''}>${RT[(an[k]&&an[k].r)||0]}</td><td${an[k]&&an[k].pain&&an[k].pain!=='none'?' style="color:#ff8a8a"':''}>${pain(an[k])}</td><td>${pref(an[k])}</td></tr>`).join('')}</tbody></table></div>
+ ${MT_RES.map(([k,l])=>`<tr><td>${l}</td><td class="okc">${v[k]!=null?f0(v[k])+'°':'–'}${S.rp&&S.rp[k]&&S.rp[k].pk.length>1?`<div class="sub" style="font-size:11px">moy. ${S.rp[k].pk.length} rép. (${S.rp[k].pk.map(f0).join(' · ')})</div>`:''}</td><td${an[k]&&an[k].r?' style="color:#f5a524;font-weight:700"':''}>${RT[(an[k]&&an[k].r)||0]}</td><td${an[k]&&an[k].pain&&an[k].pain!=='none'?' style="color:#ff8a8a"':''}>${pain(an[k])}</td><td>${pref(an[k])}</td></tr>`).join('')}</tbody></table></div>
  <p style="margin:10px 0 0">Écart gauche / droite : inclinaison ${sym('inclG','inclD')}, rotation ${sym('rotG','rotD')}</p>
  ${v.dds!=null?`<p style="margin:6px 0 0">Distance doigts–sol en flexion max : <b class="okc">${f1(v.dds)} cm</b>${$('ph').value?'':' (taille non renseignée : valeur approximative)'}</p>`:''}
  <p style="margin:6px 0 0"><b>Préférence directionnelle :</b> ${soul.length||agg.length?(soul.length?'soulage en '+soul.join(', '):'')+(soul.length&&agg.length?' · ':'')+(agg.length?'aggrave en '+agg.join(', '):''):'non renseignée'}</p>
@@ -1041,7 +1077,7 @@ openDB().then(d=>{DB.db=d;DB.ok=true;renderHome();try{navigator.storage&&navigat
 const dfr=iso=>new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
 const age=b=>{if(!b)return'';const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return isNaN(a)?'':a+' ans'};
 const vtxt=v=>(v.u==='cm'||v.u==='°'&&Math.abs(v.v)<10?f1(v.v):f0(v.v))+(v.u?(v.u==='/100'?'/100':' '+v.u):'');
-function setPatient(p){setTimeout(()=>document.body.classList.contains('home')&&renderHome(),0);if(p&&S.pid&&p.id!==S.pid&&S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.curvN=0;renderMt()}S.pid=p?p.id:null;$('pcur').classList.toggle('on',!!p);S.ppc=null;if(p){$('pname').value=p.name;$('ph').value=p.h||''}}
+function setPatient(p){setTimeout(()=>document.body.classList.contains('home')&&renderHome(),0);if(p&&S.pid&&p.id!==S.pid&&S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.rp={};S.curvN=0;renderMt()}S.pid=p?p.id:null;$('pcur').classList.toggle('on',!!p);S.ppc=null;if(p){$('pname').value=p.name;$('ph').value=p.h||''}}
 $('pname').oninput=()=>{if(S.pid){S.pid=null;$('pcur').classList.remove('on');$('ph').value='';S.ppc=null}$('hpat').textContent=$('pname').value.trim()||'Aucun patient choisi'};
 let selP=null,armed=null;
 const arm=(b,key,fn)=>{if(armed===key){armed=null;fn()}else{armed=key;b.textContent='Confirmer ?';setTimeout(()=>{if(armed===key){armed=null;renderDetail()}},4000)}};
