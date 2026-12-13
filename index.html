@@ -179,8 +179,8 @@ body.seq #star{padding:2px}
 body.seq #star svg{max-height:clamp(140px,calc(100vh - 560px),210px);width:auto!important;max-width:100%!important}
 body.seq #star .sub{font-size:10.5px}
 body.seq #steps .row button{min-height:38px}
-body.seq #metrics .m{padding:1px 0;font-size:13px}
-body.seq #metrics .m b{font-size:18px}
+body.seq #metrics .m,body.dense #metrics .m{padding:1px 0;font-size:13px}
+body.seq #metrics .m b,body.dense #metrics .m b{font-size:18px}
 body.seq #tip{padding:6px 9px;font-size:13px}
 body.seq aside .sec{font-size:12px}
 body.seq aside>*{order:3}body.seq aside>.hd{order:0}body.seq #steps{order:1}body.seq #tip{order:2}
@@ -414,9 +414,13 @@ const MODES=[
    const sg=Math.sign(w('shL').x-w('shR').x)||1;if(S.base.h0==null)S.base.h0=h;m.rot=r*sg;m.pvR=norm(h-S.base.h0);if(Math.abs(m.pvR)>90)m.pvR=norm(m.pvR+180)}
   return m},
  segs:()=>MT_STEPS[S.step].segs},
-{id:'es',grp:'Dos',name:'Équilibre sagittal — profil',view:'profil',
- how:'Patient de profil, debout, détendu, pieds joints, bras le long du corps, regard droit devant. Le fil à plomb part de la malléole. Appuyez sur Capturer quand la position est stable.',
+{id:'es',grp:'Dos',name:'Posture et équilibre sagittal — profil',view:'profil',alias:['pp'],
+ how:'Patient de profil, debout, détendu, pieds joints, bras le long du corps, regard à l’horizontale. Le fil à plomb part de la malléole et se fixe quand le patient est stable (glissez-le pour l’ajuster). Appuyez sur Capturer quand la position est stable.',
  metrics:[
+  {k:'cva',l:'Angle tête–épaule / horizontale',u:'°',ok:v=>v>=50,ref:'≥ 50° (≈ angle cranio-vertébral, approché par l’acromion)',tip:'Tête projetée vers l’avant : rentrer le menton, allonger la nuque.'},
+  {k:'headF',l:'Avancée de l’oreille / épaule',u:'cm',ok:v=>v<=5,ref:'≤ 5 cm'},
+  {k:'trunk',l:'Inclinaison du tronc / verticale',u:'°',ok:v=>Math.abs(v)<=5,ref:'± 5° (+ = vers l’avant)',tip:'Tronc incliné : se grandir, épaules au-dessus du bassin.'},
+  {k:'knF',l:'Flexion du genou',u:'°',ok:v=>v<=8,ref:'≤ 8°',tip:'Genoux fléchis en position debout.'},
   {k:'earP',l:'Oreille / fil à plomb',u:'cm',ok:v=>v>=-2&&v<=6,ref:'−2 à +6 cm (indicatif, + = en avant)'},
   {k:'earA',l:'Oreille, angle / verticale',u:'°',ok:v=>Math.abs(v)<=3,ref:'± 3° (indicatif)',tip:'La tête se projette en avant de la ligne de gravité.'},
   {k:'shP',l:'Épaule / fil à plomb',u:'cm',ok:v=>v>=-2&&v<=6,ref:'−2 à +6 cm (indicatif)'},
@@ -425,7 +429,8 @@ const MODES=[
   {k:'hipA',l:'Hanche, angle / verticale',u:'°',ok:v=>Math.abs(v)<=3,ref:'± 3° (indicatif)',tip:'Le bassin est projeté en avant ou en arrière.'},
   {k:'knP',l:'Genou / fil à plomb',u:'cm',ok:null,ref:'mesure'}],
  compute(P){const an0=P.g('an'),an={x:stabX('an',an0.x,P.W),y:an0.y},f=P.face,o=(n)=>{const q=P.g(n);return{c:P.cm((q.x-an.x)*f),a:Math.atan2((q.x-an.x)*f,an.y-q.y)*D}};
-  const e=o('ear'),s=o('sh'),h=o('hip'),k=o('kn');return{earP:e.c,earA:e.a,shP:s.c,shA:s.a,hipP:h.c,hipA:h.a,knP:k.c}},
+  const e=o('ear'),s=o('sh'),h=o('hip'),k=o('kn'),ear=P.g('ear'),sh=P.g('sh'),hip=P.g('hip'),kn=P.g('kn');
+  return{cva:Math.atan2(sh.y-ear.y,(ear.x-sh.x)*f)*D,headF:P.cm((ear.x-sh.x)*f),trunk:vang(sh,hip)*f,knF:180-ang3(hip,kn,an0),earP:e.c,earA:e.a,shP:s.c,shA:s.a,hipP:h.c,hipA:h.a,knP:k.c}},
  segs:()=>[['ear','sh','earA'],['sh','hip','shA'],['hip','kn','hipA'],['kn','an','knP']],
  extra(P,m,s,lw){const an={x:(S.pl&&S.pl.an&&S.pl.an.cur)??P.g('an').x};cx.font=`700 ${22*s}px "Barlow Condensed",Inter`;
   for(const[n,k]of[['ear','earP'],['sh','shP'],['hip','hipP'],['kn','knP']]){const q=P.g(n);cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=lw*.5;cx.setLineDash([lw*.8,lw]);cx.beginPath();cx.moveTo(an.x,q.y);cx.lineTo(q.x,q.y);cx.stroke();cx.setLineDash([]);
@@ -457,7 +462,7 @@ const MODES=[
   if(C.line!=null){plLabel('rc',C.line,cv.width/900);cx.setLineDash([lw,lw*1.4]);cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=lw*.6;cx.beginPath();cx.moveTo(C.line,pts[0].y-40*s);cx.lineTo(C.line,pts[pts.length-1].y+40*s);cx.stroke();cx.setLineDash([]);
    cx.font=`700 ${22*s}px "Barlow Condensed",Inter`;for(const[i,l]of[[C.iK,'Cyphose '+f0(m.kyph)+'°'],[C.iL,'Lordose '+f0(m.lord)+'°']]){const q=pts[i];if(!q)continue;cx.fillStyle='#ffb020';cx.beginPath();cx.arc(q.x,q.y,lw*1.5,0,7);cx.fill();const w=cx.measureText(l).width,x=q.x-P.face*(w+30*s)*(P.face>0?1:0)+(P.face<0?20*s:0);cx.fillStyle='rgba(12,15,20,.8)';cx.fillRect(x-6*s,q.y-20*s,w+12*s,28*s);cx.fillStyle='#ffb020';cx.fillText(l,x,q.y+2*s)}}},
  primary:'curv',rep:{k:'trunk',dir:1,start:30,end:15}},
-{id:'pp',grp:'Dos',name:'Posture statique — profil',view:'profil',
+{id:'pp',grp:'Dos',hidden:true,name:'Posture statique — profil',view:'profil',
  how:'Patient de profil, debout, détendu, regard à l’horizontale, bras le long du corps. Filmez de côté à hauteur du bassin. Appuyez sur Capturer quand la position est stable.',
  metrics:[
   {k:'cva',l:'Angle tête–épaule / horizontale',u:'°',ok:v=>v>=50,ref:'≥ 50° (≈ angle cranio-vertébral, approché par l’acromion)',tip:'Tête projetée vers l’avant : rentrer le menton, allonger la nuque.'},
@@ -644,8 +649,8 @@ $('mode').innerHTML=['Dos','Membre supérieur','Membre inférieur'].map(g=>`<opt
 try{const s=JSON.parse(localStorage.getItem('bp_prefs')||'{}');if(typeof s.mode==='string'&&MODES.some(m=>m.id===s.mode&&!m.hidden))$('mode').value=s.mode;if(s.model)$('model').value=s.model}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem('bp_prefs',JSON.stringify({mode:$('mode').value,model:$('model').value}))}catch(e){}};
 function applyMask(){const on=!!S.mode.mask;if(S.land&&S.land.setOptions&&S.maskOn!==on){S.maskOn=on;try{const r=S.land.setOptions({outputSegmentationMasks:on});r&&r.catch&&r.catch(()=>{})}catch(e){}}}
-function setMode(){S.pl=null;S.faceLk=null;S.sideLk=null;S.armed=false;S.mode=MODES.find(m=>m.id===$('mode').value)||MODES[0];document.body.classList.toggle('seq',!!S.mode.seq);S.rcE=null;S.rcC=null;applyMask();S.base={};S.hist=[];resetSession();
- $('steps').hidden=!S.mode.seq;$('repsBox').hidden=!!S.mode.seq;if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.curvN=0}
+function setMode(){S.pl=null;S.faceLk=null;S.sideLk=null;S.armed=false;S.mode=MODES.find(m=>m.id===$('mode').value)||MODES[0];document.body.classList.toggle('seq',!!S.mode.seq);document.body.classList.toggle('dense',S.mode.metrics.length>7);S.rcE=null;S.rcC=null;applyMask();S.base={};S.hist=[];resetSession();
+ $('steps').hidden=!S.mode.seq;$('repsBox').hidden=!!S.mode.seq||!S.mode.rep;if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.curvN=0}
  $('mName').textContent=S.mode.name.replace(' — bilan complet','');$('mSub').textContent='vue de '+S.mode.view+(S.mode.rep?' · comptage automatique':' · capture manuelle');
  if(!S.mode.seq){$('how').textContent=S.mode.how;$('how0').textContent=S.mode.how}
  $('sparkT').textContent=LBL[S.mode.primary]||'Courbe';renderReps();if(S.mode.seq)setStep(0);savePrefs()}
@@ -673,13 +678,13 @@ $('bGo').onclick=()=>{if(!S.armed){toast('Test démarré');S.pl=null;const st=MT
  else{S.armed=false;if(S.step<MT_STEPS.length-1)setStep(S.step+1);else{goBtn();renderMt()}}};
 $('bZero').onclick=()=>{toast('Étape remise à zéro');S.pl=null;const st=MT_STEPS[S.step].k;for(const k of st==='curv'?CURV_K:mtKeys()){delete S.mt[k];delete S.mtImg[k]}if(st==='curv'){delete S.mtImg.curv;S.curvN=0;S.rcE=null}if(st==='flex')delete S.mt.curvF;S.mtBuf=[];renderMt()};
 $('bMtRep').onclick=()=>openReport();
-const DATA={es:['Fil à plomb depuis la malléole','Oreille, épaule, hanche, genou','Écart en cm et en angle'],rc:['Cyphose','Lordose','Flèches','Courbure en flexion'],mt:['Courbures : cyphose, lordose, flèches','Flexion, extension','Inclinaison G / D','Rotation G / D','Étoile de Maigne annotable'],pp:['Angle tête–épaule','Avancée de la tête','Inclinaison du tronc','Ligne de gravité','Flexion du genou'],pf:['Inclinaison des épaules','Inclinaison du bassin','Inclinaison de la tête','Décalage latéral','Axe des genoux'],ft:['Inclinaison du tronc','Angle de hanche','Distance doigts–sol','Genoux tendus'],il:['Inclinaison G / D','Doigts–sol G / D','Bascule du bassin'],sq:['Angle genou et hanche','Tronc / tibia','Levée du talon','Tempo','Score /100'],sf:['Valgus G / D','Bassin','Décalage latéral','Profondeur'],uni:['Temps de tenue','Chute du bassin','Valgus du genou d’appui','Oscillations'],fe:['Flexion de l’épaule','Extension du coude','Compensation du tronc'],ab:['Abduction G / D','Asymétrie','Haussement d’épaule','Inclinaison du tronc']};
+const DATA={es:['Angle tête–épaule','Inclinaison du tronc','Fil à plomb stabilisé','Oreille, épaule, hanche, genou : écart en cm et en degrés','Flexion du genou'],rc:['Cyphose','Lordose','Flèches','Courbure en flexion'],mt:['Courbures : cyphose, lordose, flèches','Flexion, extension','Inclinaison G / D','Rotation G / D','Étoile de Maigne annotable'],pp:['Angle tête–épaule','Avancée de la tête','Inclinaison du tronc','Ligne de gravité','Flexion du genou'],pf:['Inclinaison des épaules','Inclinaison du bassin','Inclinaison de la tête','Décalage latéral','Axe des genoux'],ft:['Inclinaison du tronc','Angle de hanche','Distance doigts–sol','Genoux tendus'],il:['Inclinaison G / D','Doigts–sol G / D','Bascule du bassin'],sq:['Angle genou et hanche','Tronc / tibia','Levée du talon','Tempo','Score /100'],sf:['Valgus G / D','Bassin','Décalage latéral','Profondeur'],uni:['Temps de tenue','Chute du bassin','Valgus du genou d’appui','Oscillations'],fe:['Flexion de l’épaule','Extension du coude','Compensation du tronc'],ab:['Abduction G / D','Asymétrie','Haussement d’épaule','Inclinaison du tronc']};
 const REG=[['Dos','Rachis et posture','dos'],['Membre supérieur','Épaules','sup'],['Membre inférieur','Genoux, hanches, équilibre','inf']];
 function fig(r){const hl='#5fa9c9',lo='#3a4452',c=k=>k===r?hl:lo,w=k=>k===r?6:4;
  return`<svg viewBox="0 0 64 96" aria-hidden="true"><circle cx="32" cy="11" r="7" fill="none" stroke="${lo}" stroke-width="4"/><path d="M32 20v34" stroke="${c('dos')}" stroke-width="${w('dos')+2}" stroke-linecap="round"/><path d="M20 24h24" stroke="${c('dos')}" stroke-width="4" stroke-linecap="round"/><path d="M20 24l-8 22M44 24l8 22" stroke="${c('sup')}" stroke-width="${w('sup')}" stroke-linecap="round" fill="none"/><path d="M24 54h16" stroke="${c('dos')}" stroke-width="4" stroke-linecap="round"/><path d="M26 54l-3 38M38 54l3 38" stroke="${c('inf')}" stroke-width="${w('inf')}" stroke-linecap="round"/></svg>`}
 async function renderHome(){let last={};
- if(DB.ok&&S.pid){try{for(const b of await getAll('bilans'))if(b.pid===S.pid&&(!last[b.mode]||b.date>last[b.mode]))last[b.mode]=b.date}catch(e){}}
- $('regions').innerHTML=REG.map(([g,sub,r])=>`<div class="reg"><div class="rh">${fig(r)}<div><h3>${g}</h3><div class="sub">${sub}</div></div></div><div class="tiles">${MODES.filter(m=>m.grp===g&&!m.hidden&&m.id!=='pf').sort((a,b)=>(a.id==='pp'?.5:MODES.indexOf(a))-(b.id==='pp'?.5:MODES.indexOf(b))).map(m=>{if(m.id==='pp')return`<div class="tile"><div class="tt"><b>Posture statique</b><span class="bd">Profil ou face</span></div><ul><li>Tête et épaules</li><li>Inclinaison du tronc</li><li>Bassin</li><li>Ligne de gravité</li><li>Axe des genoux</li></ul><div class="row" style="flex-wrap:nowrap"><button class="pill btn" style="flex:1;justify-content:center" data-id="pp">De profil</button><button class="pill btn" style="flex:1;justify-content:center" data-id="pf">De face</button></div><div class="tf"><span>Capture de la posture</span>${last.pp||last.pf?`<span class="last">Dernier : ${dfr([last.pp,last.pf].filter(Boolean).sort().pop())}</span>`:''}</div></div>`;const v=m.seq?MT_STEPS.length+' étapes':m.view==='profil'?'Profil':'Face';
+ if(DB.ok&&S.pid){try{for(const b of await getAll('bilans'))if(b.pid===S.pid&&(!last[b.mode]||b.date>last[b.mode]))last[b.mode]=b.date}catch(e){}}if(last.pp&&(!last.es||last.pp>last.es))last.es=last.pp;
+ $('regions').innerHTML=REG.map(([g,sub,r])=>`<div class="reg"><div class="rh">${fig(r)}<div><h3>${g}</h3><div class="sub">${sub}</div></div></div><div class="tiles">${MODES.filter(m=>m.grp===g&&!m.hidden).map(m=>{if(0)return`<div class="tile"><div class="tt"><b>Posture statique</b><span class="bd">Profil ou face</span></div><ul><li>Tête et épaules</li><li>Inclinaison du tronc</li><li>Bassin</li><li>Ligne de gravité</li><li>Axe des genoux</li></ul><div class="row" style="flex-wrap:nowrap"><button class="pill btn" style="flex:1;justify-content:center" data-id="pp">De profil</button><button class="pill btn" style="flex:1;justify-content:center" data-id="pf">De face</button></div><div class="tf"><span>Capture de la posture</span>${last.pp||last.pf?`<span class="last">Dernier : ${dfr([last.pp,last.pf].filter(Boolean).sort().pop())}</span>`:''}</div></div>`;const v=m.seq?MT_STEPS.length+' étapes':m.view==='profil'?'Profil':'Face';
   return`<button class="tile${m.seq?' feat':''}" data-id="${m.id}"><div class="tt"><b>${m.name.replace(/ — (profil|face)$/,'').replace(' — bilan complet','')}${m.seq?'<br><span class="sub" style="font-family:Inter;font-size:13px;font-weight:500">bilan complet, tablette fixe</span>':''}</b><span class="bd${v==='Face'?' f':''}">${v}</span></div><ul>${(DATA[m.id]||[]).map(d=>`<li>${d}</li>`).join('')}</ul><div class="tf"><span>${m.seq?'Maximums retenus':m.rep?'Répétitions comptées':'Capture de la posture'}</span>${last[m.id]?`<span class="last">Dernier : ${dfr(last[m.id])}</span>`:''}</div></button>`}).join('')}</div></div>`).join('');
  const n=$('pname').value.trim();$('hpat').textContent=n?n+(S.pid?' · dossier':' · sans dossier'):'Aucun patient choisi'}
 function goHome(){if(S.saved){S.saved=false;setPatient(null);$('pname').value='';$('ph').value='';S.ppc=null;$('hpat').textContent='Aucun patient choisi';if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.curvN=0}}if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');document.body.classList.remove('cam');$('empty').hidden=false;$('bar').hidden=true;document.body.classList.add('home');renderHome();scrollTo(0,0)}
@@ -812,7 +817,7 @@ function draw(P,lms,m,o){
  for(const i of[7,8,11,12,13,14,15,16,23,24,25,26,27,28]){const A=P.pt(i);if(A.v<.4)continue;cx.fillStyle='#0c0f14';cx.strokeStyle='#fff';cx.lineWidth=lw*.6;cx.beginPath();cx.arc(A.x,A.y,lw*1.4,0,7);cx.fill();cx.stroke()}
  // étiquettes d’angle
  const lab=[];const add=(n,k)=>{if(m[k]==null)return;const A=pt(n);lab.push([A,k])};
- const L=S.mode.seq?MT_STEPS[S.step].labels:{pp:[['ear','cva'],['sh','trunk'],['kn','knF']],ft:[['hip','hipA'],['kn','knF']],sq:[['kn','knA'],['hip','hipA']],fe:[['sh','shA'],['el','elA']],ab:[['shL','abL'],['shR','abR']],pf:[['knL','vgL'],['knR','vgR']],sf:[['knL','vgL'],['knR','vgR']],il:[],uni:[]}[S.mode.id]||[];
+ const L=S.mode.seq?MT_STEPS[S.step].labels:{pp:[['ear','cva'],['sh','trunk'],['kn','knF']],es:[['kn','knF']],ft:[['hip','hipA'],['kn','knF']],sq:[['kn','knA'],['hip','hipA']],fe:[['sh','shA'],['el','elA']],ab:[['shL','abL'],['shR','abR']],pf:[['knL','vgL'],['knR','vgR']],sf:[['knL','vgL'],['knR','vgR']],il:[],uni:[]}[S.mode.id]||[];
  for(const[n,k]of L)add(n,k);
  cx.font=`700 ${26*s}px "Barlow Condensed",Inter`;
  for(const[A,k]of lab){const x=S.mode.metrics.find(q=>q.k===k),txt=f0(m[k])+(x?x.u:'°');const w=cx.measureText(txt).width;const ok=o[k];cx.fillStyle='rgba(12,15,20,.8)';cx.fillRect(A.x+12*s,A.y-22*s,w+12*s,30*s);cx.fillStyle=ok===false?'#ff4d6d':ok===true?'#5fa9c9':'#fff';cx.fillText(txt,A.x+18*s,A.y)}
@@ -891,7 +896,7 @@ function openReport(){
  if(M.id==='il'&&R.length){const g=R.filter(r=>r.ext.lat>0).map(r=>r.ext.lat),d=R.filter(r=>r.ext.lat<0).map(r=>-r.ext.lat);kp.push(['Max gauche',g.length?f0(Math.max(...g))+'°':'–'],['Max droite',d.length?f0(Math.max(...d))+'°':'–'])}
  if(M.id==='rc'&&R.length)kp.push(['Courbure max en flexion',f0(Math.max(...R.map(r=>r.max.curv??-999)))+'°']);
  if(M.id==='ab'&&R.length){kp.push(['Max gauche',f0(Math.max(...R.map(r=>r.max.abL)))+'°'],['Max droite',f0(Math.max(...R.map(r=>r.max.abR)))+'°'])}
- if(!M.rep&&ps)kp.push([LBL[pk],f1(ps.mean)+'° moy.']);
+ if(!M.rep&&ps)kp.push([LBL[pk],f1(ps.mean)+' '+(unitOf(pk)||'°')+' moy.']);
  kp.push(['Durée',dur<60?f1(dur)+' s':fmtT(dur)]);
  // tableau des mesures (statique) ou des reps
  const mtab=`<table class="stack"><thead><tr><th>Mesure</th><th>Moyenne</th><th>Min</th><th>Max</th><th>Repère</th></tr></thead><tbody>${M.metrics.map(x=>{const s=stats(x.k);if(!s)return'';const ok=x.ok?x.ok(s.mean):null;return`<tr><td>${x.l}</td><td class="${ok===true?'okc':ok===false?'badc':''}">${f1(s.mean)} ${x.u}</td><td>${f1(s.min)}</td><td>${f1(s.max)}</td><td>${x.ref}</td></tr>`}).join('')}</tbody></table>`;
@@ -1055,7 +1060,7 @@ async function renderDetail(){const el=$('pDetail');if(!DB.ok||!selP){el.innerHT
 function clean(html){const t=document.createElement('template');t.innerHTML=html;t.content.querySelectorAll('script,iframe,object,embed,link,meta,style').forEach(n=>n.remove());t.content.querySelectorAll('*').forEach(n=>{for(const a of[...n.attributes]){if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)||(a.name==='src'&&!/^data:image\//.test(a.value)))n.removeAttribute(a.name)}});return t.innerHTML}
 function openStored(b,p){if(!b)return;S.viewing=b;$('report').innerHTML=clean(b.html||'');$('report').querySelectorAll('.annhint').forEach(n=>n.remove());$('bSave').hidden=true;$('bDlC').hidden=true;$('bDlV').hidden=true;$('pwrap').classList.remove('on');$('rwrap').classList.add('on')}
 async function afterReport(vals){S.viewing=null;S.lastVals=vals;const bs=$('bSave');bs.hidden=false;bs.disabled=false;bs.textContent='Enregistrer dans le dossier';$('bDlC').hidden=false;
- if(!DB.ok||!S.pid)return;const prev=(await getAll('bilans')).filter(b=>b.pid===S.pid&&b.mode===S.mode.id).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!prev)return;
+ if(!DB.ok||!S.pid)return;const prev=(await getAll('bilans')).filter(b=>b.pid===S.pid&&(b.mode===S.mode.id||(S.mode.alias||[]).includes(b.mode))).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!prev)return;
  const rows=vals.map(v=>{const q=(prev.vals||[]).find(x=>x.k===v.k);if(!q)return'';const d=v.v-q.v;return`<tr><td>${esc(v.l)}</td><td>${esc(vtxt(v))}</td><td>${esc(vtxt(q))}</td><td style="color:var(--info)">${d>0?'+':''}${f1(d)}${v.u&&v.u!=='/100'?' '+v.u:''}</td></tr>`}).join('');
  if(!rows)return;const f=$('report').querySelector('.foot');f&&f.insertAdjacentHTML('beforebegin',`<div id="cmp"><h3>Évolution depuis le bilan du ${dfr(prev.date)}</h3><div class="scroll"><table><thead><tr><th>Mesure</th><th>Aujourd’hui</th><th>Précédent</th><th>Écart</th></tr></thead><tbody>${rows}</tbody></table></div></div>`)}
 $('bSave').onclick=async()=>{if(!DB.ok)return toast('Dossiers indisponibles dans cette vue : utilisez l’adresse GitHub de l’app');
