@@ -288,6 +288,31 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#232a35;border:1px solid #333c49;padding:10px 16px;border-radius:10px;z-index:30;display:none;max-width:90vw}
 @media print{body{background:#0d1117}header,#app,#rtools,#pwrap,#ann,.annhint{display:none!important}#rwrap{position:static;display:block;background:none;padding:0}#report{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#tabs{display:flex!important;gap:4px;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs button{flex:1 0 auto;min-width:64px}
+#prog{height:4px;background:#2a323e;border-radius:4px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--info);transition:width .3s}
+.gorow{display:flex;gap:6px}#bPain{display:none;flex:0 0 auto;background:#3a0f18!important;border-color:#ff4d6d;color:#ff8a8a;font-weight:700;padding:0 12px}body.stflex #bPain{display:block}
+body.nocam #star,body.nocam .msec,body.nocam #sparkBox,body.nocam #tip,body.nocam #bGo,body.nocam #rel,body.nocam #bZero,body.nocam #score{display:none!important}
+#ncSum{display:none}body.nocam #ncSum{display:grid;gap:4px;font-size:14px}#ncSum .bad{color:#ff8a8a}
+#place{position:absolute;inset:0;z-index:6;background:rgba(5,7,10,.84);display:flex;align-items:center;justify-content:center;padding:16px}#place[hidden],#nc[hidden]{display:none}
+#place .pbox{background:#121821;border:1px solid #2a323e;border-radius:16px;padding:22px;width:min(440px,100%);display:grid;gap:10px;text-align:center}#place h2{font-size:30px}#place p{margin:0;color:#c9d1db}
+#nc{position:absolute;inset:0;z-index:7;background:#0b0f15;overflow:auto;display:flex;padding:18px}
+.ncw{width:min(540px,100%);display:grid;gap:12px;margin:auto}.ncw.wide{width:min(780px,100%)}.ncw h2{font-size:30px}.ncw>p{margin:0}
+.clk{font-family:"Barlow Condensed",Inter;font-size:clamp(64px,13vw,120px);font-weight:700;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.sx{display:flex;gap:6px;align-items:center}.sx button{min-height:36px}.sx button.on,.seg button.on{background:var(--info);border-color:var(--info);color:#06222a}
+.ncw .row{flex-wrap:nowrap}.ncw .row button{flex:1}.res1{font-size:30px;font-weight:700;text-align:center}.man{display:flex;gap:8px;align-items:center;justify-content:center;color:#c9d1db}.man input{width:90px}
+.ntr{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}.ntr>b{padding-top:9px}.nth{color:#8c96a5;font-size:12px;text-align:center}
+.ntc{display:grid;gap:6px;background:#121821;border:1px solid #2a323e;border-radius:12px;padding:8px}.seg{display:flex;gap:4px}.seg button{flex:1;min-height:38px;padding:0 6px}.seg button.pos.on{background:#ff4d6d;border-color:#ff4d6d;color:#fff}
+.ntc input[type=number],.ntc select{width:100%;min-height:36px}.ntc label{font-size:13px;display:flex;gap:6px;align-items:center}
+@media(max-width:600px){.ntr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ntr>b{grid-column:1/-1;padding:0}.nth{display:none}}
+#route{position:fixed;inset:0;z-index:40;background:rgba(5,7,10,.8);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}#route.on{display:flex}
+#route .abox{background:#121821;border:1px solid #2a323e;border-radius:16px;padding:18px;width:min(500px,100%);display:grid;gap:10px;margin:auto}
+#route .rth{display:flex;justify-content:space-between;align-items:center}#route .rth h2{font-size:30px}#rtX{width:44px;padding:0;font-size:24px}
+#route .rc{display:block;text-align:left;padding:12px 14px;height:auto;min-height:0}#route .rc b{display:block;font-size:17px}#route .rc .sub{display:block;margin-top:3px;font-weight:400}
+#rtList{display:grid;gap:10px;margin:4px 0 10px}#rtList label{display:flex;gap:8px;align-items:center;padding:4px 0}#rtList input{width:20px;height:20px}
+#report .synth{border:1px solid #ff4d6d66;border-radius:12px;padding:12px 16px}#report .synth.ok{border-color:#5fa9c966}#report .synth ul{margin:6px 0 0;padding-left:20px;color:#ff8a8a}#report .synth li{margin:3px 0}#report .synth p{margin:6px 0 0}
+@media(max-width:900px),(orientation:portrait){body.nocam:not(.home) #stage{height:calc(100dvh - 64px)}}
+#report .lpleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
 </style>
 </head>
 <body class="home">
@@ -337,6 +362,8 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
       <select id="rate" aria-label="Vitesse de lecture"><option value="1">Vitesse 1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select>
       <button id="bStop">Arrêter</button>
     </div>
+    <div id="place" hidden><div class="pbox"><div class="sub">Nouvelle position</div><h2 id="plT"></h2><p id="plD"></p><button class="pri" id="plOk">C’est prêt</button></div></div>
+    <div id="nc" hidden></div>
     <input type="file" id="fFilm" accept="video/*" capture="environment" hidden>
     <input type="file" id="fFile" accept="video/*" hidden>
   </div>
@@ -346,10 +373,12 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
       <div class="num big" id="score">–<small></small></div>
     </div>
     <div id="steps" hidden>
+      <div id="prog"><i></i></div>
       <div class="tabs" id="tabs"></div>
       <div id="star" class="starbtn" aria-label="Étoile de Maigne : touchez une branche pour l’annoter"></div>
-      <button id="bGo" class="go">▶ Démarrer le test</button>
-      <div class="row"><button id="bZero">Remettre à zéro</button><button class="pri" id="bMtRep">Rapport</button></div>
+      <div id="ncSum"></div>
+      <div class="gorow"><button id="bGo" class="go">▶ Démarrer le test</button><button id="bPain">⚡ Douleur</button></div>
+      <div class="row"><button id="bZero">Refaire</button><button id="bSkip">Passer</button><button class="pri" id="bMtRep">Rapport</button></div>
     </div>
     <div id="repsBox"><div class="sec">Répétitions <span id="repc">0</span></div><div id="reps"></div></div>
     <div id="sparkBox"><div class="sec"><b id="sparkT">Courbe</b><span id="sparkV"></span></div><canvas id="spark"></canvas></div>
@@ -358,6 +387,13 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
     </aside>
 </div>
 
+<div id="route"><div class="abox">
+  <div class="rth"><h2>Bilan dos</h2><button id="rtX" aria-label="Fermer">×</button></div>
+  <button class="rc" data-r="full"><b>Bilan initial complet</b><span class="sub">Courbures, flexion et rythme lombo-pelvien, extension, inclinaisons, rotations, Sorensen, Shirado, tests neuro</span></button>
+  <button class="rc" data-r="quick"><b>Suivi rapide</b><span class="sub">Flexion, extension, inclinaisons, rotations</span></button>
+  <button class="rc" data-r="custom"><b>Sur mesure</b><span class="sub">Choisir les tests</span></button>
+  <div id="rtC" hidden><div id="rtList"></div><button class="pri" id="rtGo" style="width:100%">Commencer</button></div>
+</div></div>
 <div id="rwrap">
   <div id="rtools">
     <button id="bDlR">Télécharger le rapport (HTML)</button>
@@ -423,7 +459,7 @@ function valgus(hip,kn,an,midX){const t=(kn.y-hip.y)/((an.y-hip.y)||1),lx=hip.x+
 
 /* ---------- Modes de bilan ---------- */
 // m.unit, ok(v) -> bool, ref: texte du repère, tip: conseil si hors repère
-const MT_STEPS=[
+const ALL_STEPS=[
  {k:'curv',l:'Courbures',s:'Courbes',view:'profil',main:'kyph',how:'Patient debout de profil, torse nu ou vêtement près du corps, cheveux attachés, bras croisés sur la poitrine (mains sur les épaules opposées) pour dégager le dos. Il reste immobile 3 secondes : cyphose, lordose et flèches sont retenues automatiquement. Estimation d’après le contour du dos, pas une mesure radiologique.',
   metrics:[{k:'kyph',l:'Cyphose dorsale (contour)',u:'°',ok:null,ref:'debout · repère à définir'},{k:'lord',l:'Lordose lombaire (contour)',u:'°',ok:null,ref:'debout · repère à définir'},{k:'fC',l:'Flèche cervicale',u:'cm',ok:null,ref:'debout'},{k:'fL',l:'Flèche lombaire',u:'cm',ok:null,ref:'debout'},{k:'trunk',l:'Inclinaison du tronc',u:'°',ok:v=>Math.abs(v)<12,ref:'debout (< 12°)',tip:'Rester bien droit pour mesurer les courbures.'}],
   segs:[['sh','hip','trunk']],labels:[['sh','trunk']]},
@@ -438,10 +474,18 @@ const MT_STEPS=[
   segs:[['shL','shR','rot'],['hipL','hipR','pvR']],labels:[['shL','rot']]},
  {k:'ext',l:'Extension',view:'profil',main:'ext',how:'Patient de profil, mains sur les fesses. Il se penche en arrière au maximum, puis revient. Le maximum est retenu.',
   metrics:[{k:'ext',l:'Extension du tronc / verticale',u:'°',ok:null,ref:'maximum retenu'},{k:'knF',l:'Flexion du genou',u:'°',ok:v=>v<=10,ref:'≤ 10° (genoux tendus)',tip:'Garder les genoux tendus, ne pas fléchir pour compenser.'}],
-  segs:[['sh','hip','ext'],['hip','kn','knF'],['kn','an','knF']],labels:[['sh','ext'],['kn','knF']]}];
+  segs:[['sh','hip','ext'],['hip','kn','knF'],['kn','an','knF']],labels:[['sh','ext'],['kn','knF']]},
+ {k:'sor',l:'Sorensen',nocam:'chrono',view:'face',main:null,how:'Patient à plat ventre, bord de la table au niveau des épines iliaques, jambes maintenues, bras croisés sur la poitrine. Il tient le tronc à l’horizontale. Arrêt à la perte de l’horizontale ou à la douleur.',metrics:[],segs:[],labels:[]},
+ {k:'shi',l:'Shirado',nocam:'chrono',view:'face',main:null,how:'Patient sur le dos, hanches et genoux à 90°, bras croisés sur la poitrine. Il décolle les omoplates et tient la position. Arrêt à la perte de position.',metrics:[],segs:[],labels:[]},
+ {k:'neu',l:'Tests neuro',s:'Neuro',nocam:'neuro',view:'face',main:null,how:'Lasègue, Léri et Slump : saisie rapide.',metrics:[],segs:[],labels:[]}];
+const ST_G={curv:'pro',flex:'pro',ext:'pro',incl:'face',rot:'assis',sor:'nc',shi:'nc',neu:'nc'};
+const GRP={pro:['Debout, de profil','Patient debout, de profil à la tablette, à 2–3 m, entier dans le cadre. Tablette fixe à hauteur du bassin.'],face:['Debout, de face','Patient debout, face à la tablette, pieds écartés largeur du bassin, entier dans le cadre.'],assis:['Assis, de face','Patient assis sur un tabouret, face à la tablette, bras croisés sur la poitrine.'],nc:['Sans caméra','Chronomètre et saisie rapide.']};
+const ORDER=['curv','flex','ext','incl','rot','sor','shi','neu'];
+const ROUTES={full:ORDER,quick:['flex','ext','incl','rot']};
+let MT_STEPS=ORDER.map(k=>ALL_STEPS.find(s=>s.k===k));
 const MT_RES=[['flex','Flexion'],['ext','Extension'],['inclG','Inclinaison gauche'],['inclD','Inclinaison droite'],['rotG','Rotation gauche'],['rotD','Rotation droite']];
 const MODES=[
-{id:'mt',grp:'Dos',name:'Mobilité du tronc — bilan complet',view:'profil',seq:true,how:'',metrics:MT_STEPS[0].metrics,primary:'kyph',
+{id:'mt',grp:'Dos',name:'Bilan dos — bilan complet',view:'profil',seq:true,how:'',metrics:MT_STEPS[0].metrics,primary:'kyph',
  get mask(){return S.step!=null&&['curv','flex'].includes(MT_STEPS[S.step].k)},
  extra(P,m,s,lw){if(this.mask)MODES.find(x=>x.id==='rc').extra(P,m,s,lw)},
  compute(P){const rcm=this.mask?MODES.find(x=>x.id==='rc').compute(P):{};const m0=this.compute0(P);return Object.assign(m0,rcm)},
@@ -693,27 +737,29 @@ try{const s=JSON.parse(localStorage.getItem('bp_prefs')||'{}');if(typeof s.mode=
 if(window.self!==window.top){const o=$('model').querySelector('option[value=heavy]');if(o)o.remove();if(!$('model').value)$('model').value='full'}
 const savePrefs=()=>{try{localStorage.setItem('bp_prefs',JSON.stringify({mode:$('mode').value,model:$('model').value}))}catch(e){}};
 function applyMask(){const on=!!S.mode.mask;if(S.land&&S.land.setOptions&&S.maskOn!==on){S.maskOn=on;try{const r=S.land.setOptions({outputSegmentationMasks:on});r&&r.catch&&r.catch(()=>{})}catch(e){}}}
-function setMode(){S.pl=null;S.faceLk=null;S.sideLk=null;S.armed=false;S.mode=MODES.find(m=>m.id===$('mode').value)||MODES[0];document.body.classList.toggle('seq',!!S.mode.seq);document.body.classList.toggle('dense',S.mode.metrics.length>7);S.rcE=null;S.rcC=null;applyMask();S.base={};S.hist=[];resetSession();
- $('steps').hidden=!S.mode.seq;$('repsBox').hidden=!!S.mode.seq||!S.mode.rep;if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.rp={};S.curvN=0}
+function setMode(){document.body.classList.remove('nocam','stflex');$('nc').hidden=true;$('place').hidden=true;S.pl=null;S.faceLk=null;S.sideLk=null;S.armed=false;S.mode=MODES.find(m=>m.id===$('mode').value)||MODES[0];document.body.classList.toggle('seq',!!S.mode.seq);document.body.classList.toggle('dense',S.mode.metrics.length>7);S.rcE=null;S.rcC=null;applyMask();S.base={};S.hist=[];resetSession();
+ $('steps').hidden=!S.mode.seq;$('repsBox').hidden=!!S.mode.seq||!S.mode.rep;if(S.mode.seq){mtReset()}
  $('mName').textContent=S.mode.name.replace(' — bilan complet','');$('mSub').textContent='vue de '+S.mode.view+(S.mode.rep?' · comptage automatique':' · capture manuelle');
  if(!S.mode.seq){$('how').textContent=S.mode.how;$('how0').textContent=S.mode.how}
  $('sparkT').textContent=LBL[S.mode.primary]||'Courbe';renderReps();if(S.mode.seq)setStep(0);savePrefs()}
-function setStep(i){S.pl=null;S.step=i;S.faceLk=null;S.sideLk=null;S.armed=false;goBtn();S.base.h0=null;S.rcE=null;S.rcC=null;applyMask();const st=MT_STEPS[i],M=S.mode;M.metrics=st.metrics;M.primary=st.main;M.view=st.view;M.how=st.how;S.mtBuf=[];spark.length=0;
- $('how').textContent=st.how;if($('stage').classList.contains('on'))showHow();$('how0').textContent=st.how;$('mSub').textContent='étape '+(i+1)+' sur '+MT_STEPS.length+' · vue de '+st.view;$('sparkT').textContent=LBL[st.main];
- $('tabs').innerHTML=MT_STEPS.map((x,j)=>`<button data-i="${j}" class="${j===i?'on':''}" title="${x.l}">${x.s||x.l}</button>`).join('');renderMt()}
-function mtKeys(){return{curv:[],flex:['flex'],ext:['ext'],incl:['inclG','inclD'],rot:['rotG','rotD']}[MT_STEPS[S.step].k]}
+function setStep(i){if(i>=MT_STEPS.length)return openReport();chronoStop(true);S.pl=null;S.step=i;S.faceLk=null;S.sideLk=null;S.armed=false;goBtn();S.base.h0=null;S.rcE=null;S.rcC=null;applyMask();const st=MT_STEPS[i],M=S.mode;M.metrics=st.metrics;M.primary=st.main;M.view=st.view;M.how=st.how;S.mtBuf=[];spark.length=0;
+ const g=ST_G[st.k],n=MT_STEPS.length;document.body.classList.toggle('nocam',!!st.nocam);document.body.classList.toggle('stflex',st.k==='flex');
+ $('how').textContent=st.how;if($('stage').classList.contains('on')&&!st.nocam)showHow();$('how0').textContent=st.how;$('mSub').textContent='Étape '+(i+1)+'/'+n+' · '+GRP[g][0];$('sparkT').textContent=LBL[st.main]||'';$('prog').firstElementChild.style.width=((i+1)/n*100)+'%';
+ const T=$('tabs');T.innerHTML=MT_STEPS.map((x,j)=>`<button data-i="${j}" class="${j===i?'on':''}" title="${x.l}">${x.s||x.l}</button>`).join('');const tb=T.children[i];if(tb)T.scrollLeft=tb.offsetLeft-T.offsetLeft-(T.clientWidth-tb.offsetWidth)/2;
+ if(g!==S.lastG&&g!=='nc')showPlace(g);else hidePlace();S.lastG=g;renderNc();renderMt()}
+function mtKeys(){const st=MT_STEPS[S.step];return(st&&{curv:[],flex:['flex'],ext:['ext'],incl:['inclG','inclD'],rot:['rotG','rotD']}[st.k])||[]}
 const SH={inclG:'Incl. gauche',inclD:'Incl. droite',rotG:'Rot. gauche',rotD:'Rot. droite'};
 function curvLine(){const v=S.mt,on=MT_STEPS[S.step]&&MT_STEPS[S.step].k==='curv',has=v.kyph!=null;if(on||!has)return'';
  return`<div class="sub" style="margin:2px 0 4px;${on?'color:#9fd0e3':''}">${has?`Courbures : cyphose ${f0(v.kyph)}° · lordose ${f0(v.lord)}° · flèches C ${f1(v.fC)} / L ${f1(v.fL)} cm`:'Courbures : restez immobile de profil…'}${v.curvF!=null?` · dos en flexion ${f0(v.curvF)}°`:''}</div>`}
-function renderMt(){const act=mtKeys();$('star').innerHTML='<span class="sub">Étoile de Maigne · touchez une branche pour l’annoter</span>'+starSVG(S.mt,act,330,S.mta,true)+curvLine();if(0)$('res').innerHTML=MT_RES.map(([k,l0])=>{const l=SH[k]||l0;return `<div class="${act.includes(k)?'on':''}"><span class="sub">${l}</span><b>${S.mt[k]!=null?f0(S.mt[k])+'°':'–'}</b></div>`}).join('')}
+function renderMt(){const act=mtKeys();$('star').innerHTML='<span class="sub">Étoile de Maigne · touchez une branche pour l’annoter</span>'+starSVG(S.mt,act,330,S.mta,true)+curvLine()+lpLine();if(0)$('res').innerHTML=MT_RES.map(([k,l0])=>{const l=SH[k]||l0;return `<div class="${act.includes(k)?'on':''}"><span class="sub">${l}</span><b>${S.mt[k]!=null?f0(S.mt[k])+'°':'–'}</b></div>`}).join('')}
 const CURV_K=['kyph','lord','fC','fL','curvS'];
 function stepKeys(k){return k==='curv'?CURV_K:k==='flex'?['flex','curvF','dds']:mtKeys()}
-function goBtn(){const b=$('bGo');if(!b)return;b.classList.toggle('on',!!S.armed);b.textContent=S.armed?(S.step<MT_STEPS.length-1?'■ Terminer et passer à l’étape suivante':'■ Terminer le test'):'▶ Démarrer le test'}
+function goBtn(){const b=$('bGo');if(!b)return;b.classList.toggle('on',!!S.armed);b.textContent=S.armed?(S.step<MT_STEPS.length-1?'■ Terminer et passer à l’étape suivante':'■ Terminer et voir la synthèse'):'▶ Démarrer le test'}
 // chaque répétition : on garde son maximum ; la valeur retenue est la moyenne des 3 dernières
 function rpOf(k){const R=S.rp||(S.rp={});return R[k]||(R[k]={pk:[],mx:null,best:null})}
 function rpEnd(k){const r=rpOf(k);if(r.mx!=null&&r.mx>10){r.pk.push(r.mx);if(r.pk.length>3)r.pk.shift();S.mt[k]=r.pk.reduce((a,b)=>a+b,0)/r.pk.length}r.mx=null}
 function rpFlush(){if(S.rp)for(const k in S.rp)rpEnd(k)}
-function updateMt(m,P){const st=MT_STEPS[S.step];if(!S.armed||(P&&!P.trunkOk))return;
+function updateMt(m,P){const st=MT_STEPS[S.step];if(!st||st.nocam||!S.armed||(P&&!P.trunkOk))return;if(st.k==='flex')lpUpd(m,P);
  if(st.k==='curv'){if(m.kyph==null||isNaN(m.kyph)||Math.abs(m.trunk)>=12)return;if(!S.curvN)S.curvN=performance.now();if(performance.now()-S.curvN<3000)return;
   S.mt.kyph=m.kyph;S.mt.lord=m.lord;S.mt.fC=m.fC;S.mt.fL=m.fL;if(m.curv!=null)S.mt.curvS=m.curv;const now=performance.now();if(now-(S.mtImg.curv_t||0)>1000){S.mtImg.curv=snapshot();S.mtImg.curv_t=now;renderMt()}return}
  if(st.k==='flex'&&m.curv!=null&&!isNaN(m.curv)&&m.flex>20&&(S.mt.curvF==null||m.curv>S.mt.curvF))S.mt.curvF=m.curv;
@@ -725,18 +771,113 @@ function updateMt(m,P){const st=MT_STEPS[S.step];if(!S.armed||(P&&!P.trunkOk))re
   S.mt[k]=r.pk.length?r.pk.reduce((a,b)=>a+b,0)/r.pk.length:r.mx??S.mt[k]};
  if(st.k==='flex')upd('flex',md);else if(st.k==='ext')upd('ext',md);else if(st.k==='incl'){upd('inclG',md);upd('inclD',-md)}else{upd('rotG',md);upd('rotD',-md)}}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setStep(+b.dataset.i)};
-$('bGo').onclick=()=>{if(!S.armed){toast('Test démarré');S.pl=null;const st=MT_STEPS[S.step].k;for(const k of stepKeys(st)){delete S.mt[k];delete S.mtImg[k];if(S.rp)delete S.rp[k]}if(st==='curv')delete S.mtImg.curv;S.curvN=0;S.rcE=null;S.mtBuf=[];S.armed=true;goBtn();renderMt()}
- else{rpFlush();S.armed=false;if(S.step<MT_STEPS.length-1)setStep(S.step+1);else{goBtn();renderMt()}}};
-$('bZero').onclick=()=>{toast('Étape remise à zéro');S.pl=null;const st=MT_STEPS[S.step].k;if(S.rp)for(const k of stepKeys(st))delete S.rp[k];for(const k of st==='curv'?CURV_K:mtKeys()){delete S.mt[k];delete S.mtImg[k]}if(st==='curv'){delete S.mtImg.curv;S.curvN=0;S.rcE=null}if(st==='flex')delete S.mt.curvF;S.mtBuf=[];renderMt()};
+$('bGo').onclick=()=>{if(!S.armed){toast('Test démarré');S.pl=null;const st=MT_STEPS[S.step].k;for(const k of stepKeys(st)){delete S.mt[k];delete S.mtImg[k];if(S.rp)delete S.rp[k]}if(st==='curv')delete S.mtImg.curv;if(st==='flex')S.lp=null;S.curvN=0;S.rcE=null;S.mtBuf=[];S.armed=true;goBtn();renderMt()}
+ else{rpFlush();S.armed=false;if(S.step<MT_STEPS.length-1)setStep(S.step+1);else{goBtn();renderMt();openReport()}}};
+$('bZero').onclick=()=>{toast('Étape remise à zéro');S.pl=null;const st=MT_STEPS[S.step].k;if(S.rp)for(const k of stepKeys(st))delete S.rp[k];for(const k of st==='curv'?CURV_K:mtKeys()){delete S.mt[k];delete S.mtImg[k]}if(st==='curv'){delete S.mtImg.curv;S.curvN=0;S.rcE=null}if(st==='flex'){delete S.mt.curvF;S.lp=null}S.mtBuf=[];renderMt()};
 $('bMtRep').onclick=()=>openReport();
-const DATA={es:['Angle tête–épaule','Inclinaison du tronc','Fil à plomb stabilisé','Oreille, épaule, hanche, genou : écart en cm et en degrés','Flexion du genou'],rc:['Cyphose','Lordose','Flèches','Courbure en flexion'],mt:['Courbures : cyphose, lordose, flèches','Flexion, extension','Inclinaison G / D','Rotation G / D','Étoile de Maigne annotable'],pp:['Angle tête–épaule','Avancée de la tête','Inclinaison du tronc','Ligne de gravité','Flexion du genou'],pf:['Inclinaison des épaules','Inclinaison du bassin','Inclinaison de la tête','Décalage latéral','Axe des genoux'],ft:['Inclinaison du tronc','Angle de hanche','Distance doigts–sol','Genoux tendus'],il:['Inclinaison G / D','Doigts–sol G / D','Bascule du bassin'],sq:['Angle genou et hanche','Tronc / tibia','Levée du talon','Tempo','Score /100'],sf:['Valgus G / D','Bassin','Décalage latéral','Profondeur'],uni:['Temps de tenue','Chute du bassin','Valgus du genou d’appui','Oscillations'],fe:['Flexion de l’épaule','Extension du coude','Compensation du tronc'],ab:['Abduction G / D','Asymétrie','Haussement d’épaule','Inclinaison du tronc']};
+function mtReset(){S.mt={};S.mtImg={};S.mta={};S.rp={};S.curvN=0;S.lp=null;S.neu={};chronoStop()}
+function showPlace(g){$('plT').textContent=GRP[g][0];$('plD').textContent=GRP[g][1];$('place').hidden=false}
+function hidePlace(){$('place').hidden=true}
+$('plOk').onclick=()=>{hidePlace();if($('stage').classList.contains('on'))showHow()};
+function openRoute(){let sv=ORDER;try{sv=JSON.parse(localStorage.getItem('bp_route')||'null')||ORDER}catch(e){}
+ $('rtC').hidden=true;$('rtList').innerHTML=Object.keys(GRP).map(g=>`<div><div class="sub">${GRP[g][0]}</div>${ORDER.filter(k=>ST_G[k]===g).map(k=>`<label><input type="checkbox" value="${k}"${sv.includes(k)?' checked':''}> ${ALL_STEPS.find(x=>x.k===k).l}</label>`).join('')}</div>`).join('');$('route').classList.add('on')}
+function startRoute(keys){if(!keys.length){toast('Choisissez au moins un test');return}MT_STEPS=ORDER.filter(k=>keys.includes(k)).map(k=>ALL_STEPS.find(x=>x.k===k));$('route').classList.remove('on');S.lastG=null;setStep(0)}
+$('route').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rtX'){$('route').classList.remove('on');goHome();return}
+ const r=b.dataset.r;if(r==='full'||r==='quick')startRoute(ROUTES[r]);else if(r==='custom')$('rtC').hidden=false;
+ else if(b.id==='rtGo'){const ks=[...$('rtList').querySelectorAll('input:checked')].map(x=>x.value);try{localStorage.setItem('bp_route',JSON.stringify(ks))}catch(e){}startRoute(ks)}};
+$('bSkip').onclick=()=>{rpFlush();S.armed=false;if(S.step<MT_STEPS.length-1){toast('Étape passée');setStep(S.step+1)}else{goBtn();openReport()}};
+function lpUpd(m,P){let tot=m.flex;if(tot==null||isNaN(tot))return;tot=Math.abs(tot);const C=S.rcC;
+ const L=S.lp||(S.lp={b:[],b0:null,t0:performance.now(),pts:[],pain:[],reps:[],cur:null,pb:[]});
+ let pel=null;if(C&&C.pts&&C.pts.length>8){const p=C.pts,N=p.length;pel=vang(p[Math.floor(N*.72)],p[N-1])*P.face}
+ if(pel==null||isNaN(pel))return;
+ if(L.b0==null){if(tot<10){L.b.push(pel);if(L.b.length>=8){const q=[...L.b].sort((x,y)=>x-y);L.b0=q[q.length>>1]}}return}
+ L.pb.push(pel-L.b0);if(L.pb.length>5)L.pb.shift();const q=[...L.pb].sort((x,y)=>x-y);const pv=Math.max(0,Math.min(q[q.length>>1],tot)),lum=tot-pv;
+ const t=(performance.now()-L.t0)/1000;L.pts.push([t,tot,pv,lum]);if(L.pts.length>4000)L.pts.shift();L.live={tot,pv,lum};
+ let c=L.cur;if(!c&&tot>15)c=L.cur={mx:0,ph:'desc',t0:t};if(!c)return;
+ if(tot>c.mx){c.mx=tot;c.atMax=[tot,pv,lum];c.tm=t}
+ if(c.ph==='desc'&&c.mx>25&&tot<c.mx-8)c.ph='ret';
+ if(c.ph==='ret'&&!c.ret&&tot<=c.mx*2/3)c.ret=[tot,pv,lum];
+ if(c.ph==='ret'&&tot<12){if(c.mx>25){const[T,Pv,Lm]=c.atMax,r={mx:T,lumP:Lm/T*100,pelP:Pv/T*100,t0:c.t0,t1:t,tm:c.tm};if(c.ret){const dT=T-c.ret[0];if(dT>5)r.retP=Math.max(0,Math.min(100,(Lm-c.ret[2])/dT*100))}L.reps.push(r);if(L.reps.length>3)L.reps.shift()}L.cur=null}}
+function lpStats(){const L=S.lp;if(!L)return null;let R=L.reps.slice();
+ if(!R.length&&L.cur&&L.cur.atMax&&L.cur.mx>25){const[T,Pv,Lm]=L.cur.atMax;R=[{mx:T,lumP:Lm/T*100,pelP:Pv/T*100}]}if(!R.length)return null;
+ const av=k=>{const a=R.filter(r=>r[k]!=null);return a.length?a.reduce((x,r)=>x+r[k],0)/a.length:null};
+ const s={n:R.length,lumP:av('lumP'),pelP:av('pelP'),retP:av('retP'),al:[]};
+ if(s.pelP<25)s.al.push('Bassin bloqué : le bassin participe peu à la flexion ('+f0(s.pelP)+' %)');
+ if(s.lumP<40)s.al.push('Lombaires raides : faible part lombaire dans la flexion ('+f0(s.lumP)+' %)');
+ if(s.retP!=null&&s.retP>70)s.al.push('Retour par le dos : le redressement commence par les lombaires ('+f0(s.retP)+' % au début du retour)');return s}
+function lpLine(){const st=MT_STEPS[S.step];if(!st||st.k!=='flex'||!S.lp)return'';const L=S.lp;
+ if(L.b0==null)return'<div class="sub" style="margin:2px 0 4px">Rythme lombo-pelvien : restez debout un instant…</div>';
+ const s=lpStats(),l=L.live;const t=s?`lombaires ${f0(s.lumP)} % · bassin ${f0(s.pelP)} %${s.n>1?' (moy. '+s.n+' rép.)':''}`:l&&l.tot>5?`lombaires ${f0(l.lum/l.tot*100)} % · bassin ${f0(l.pv/l.tot*100)} %`:'en attente de la flexion';
+ return`<div class="sub" style="margin:2px 0 4px;color:#9fd0e3">Rythme lombo-pelvien : ${t}${L.pain.length?` · <b style="color:#ff8a8a">⚡ ${L.pain.length}</b>`:''}</div>${s&&s.al.length?`<div class="sub" style="color:#ff8a8a;margin:0 0 4px">${s.al.map(a=>a.split(' :')[0]).join(' · ')}</div>`:''}`}
+$('bPain').onclick=()=>{const L=S.lp;if(!S.armed||!L||L.b0==null){toast('Démarrez le test d’abord');return}const l=L.live||{tot:0},t=(performance.now()-L.t0)/1000,ph=L.cur?(L.cur.ph==='ret'?'retour':'descente'):'debout';L.pain.push({t,a:l.tot,ph});toast('Douleur notée : '+ph+', '+f0(l.tot)+'°');renderMt()};
+function lpChart(){const L=S.lp;if(!L||L.pts.length<5)return'';const W=720,H=200,l=40,r=10,t=14,b=24;let P=L.pts;const k=Math.ceil(P.length/400);P=P.filter((_,i)=>i%k===0);
+ const t0=P[0][0],t1=P[P.length-1][0],mx=Math.max(30,...P.map(p=>p[1])),X=x=>l+(x-t0)/((t1-t0)||1)*(W-l-r),Y=a=>H-b-a/mx*(H-t-b);
+ const pl=(i,c,w)=>`<path d="${P.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[i]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const grid=[0,mx/2,mx].map(a=>`<line x1="${l}" x2="${W-r}" y1="${Y(a).toFixed(1)}" y2="${Y(a).toFixed(1)}" stroke="#2a323e"/><text x="${l-6}" y="${(Y(a)+4).toFixed(1)}" fill="#8c96a5" font-size="11" text-anchor="end">${f0(a)}°</text>`).join('');
+ const sh=L.reps.filter(q=>q.tm>=t0).map(q=>`<rect x="${X(q.tm).toFixed(1)}" y="${t}" width="${Math.max(1,X(q.t1)-X(q.tm)).toFixed(1)}" height="${H-t-b}" fill="#5fa9c9" opacity=".08"/><text x="${(X(q.tm)+4).toFixed(1)}" y="${H-b-4}" fill="#5fa9c9" font-size="10">retour</text>`).join('');
+ const pn=L.pain.filter(q=>q.t>=t0).map(q=>`<line x1="${X(q.t).toFixed(1)}" x2="${X(q.t).toFixed(1)}" y1="${t}" y2="${H-b}" stroke="#ff4d6d" stroke-width="2" stroke-dasharray="4 3"/><text x="${(X(q.t)+4).toFixed(1)}" y="${t+12}" fill="#ff4d6d" font-size="12" font-weight="700">⚡ ${q.ph} ${f0(q.a)}°</text>`).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}${sh}${pl(1,'#e6edf3',2.5)}${pl(3,'#5fa9c9',2)}${pl(2,'#f5a524',2)}${pn}<text x="${W-r}" y="${H-6}" fill="#8c96a5" font-size="11" text-anchor="end">${f0(t1-t0)} s</text></svg><div class="sub lpleg"><span style="color:#e6edf3">━ Flexion totale</span><span style="color:#5fa9c9">━ Lombaires</span><span style="color:#f5a524">━ Bassin</span><span style="color:#ff4d6d">┆ Douleur</span></div>`}
+const NORM={sor:{H:161,F:185},shi:{H:136,F:134}};
+const fmtC=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')+','+Math.floor(x*10%10);
+const f2=v=>v==null||isNaN(v)?'–':v.toFixed(2).replace('.',',');
+function ratioFE(){return S.mt.sor>0&&S.mt.shi!=null?S.mt.shi/S.mt.sor:null}
+function chronoStop(keep){const c=S.chr;if(c&&c.run){clearInterval(S.chrI);c.run=false;if(keep)S.mt[c.k]=(performance.now()-c.t0)/1000}}
+function chrRes(k){const v=S.mt[k],N=NORM[k],ref=S.sex?N[S.sex]:null;let h='';
+ if(v!=null){const low=ref!=null&&v<ref;h+=`<div class="res1" style="color:${low?'#ff4d6d':'#9fd0e3'}">${f0(v)} s${ref!=null?' · '+f0(v/ref*100)+' % du repère':''}</div>`}
+ h+=`<div class="sub">Repère indicatif (McGill 1999, adultes sains) : ${ref!=null?ref+' s':'homme '+N.H+' s, femme '+N.F+' s'}${k==='sor'?' · moins de 176 s associé à un risque accru de lombalgie chez l’homme (Biering-Sørensen 1984)':''}</div>`;
+ const r=ratioFE();if(r!=null)h+=`<div class="sub">Ratio fléchisseurs / extenseurs : <b style="color:${r>1?'#ff4d6d':'#e6edf3'}">${f2(r)}</b> · repère ${S.sex==='F'?'0,72':S.sex==='H'?'0,84':'0,72 à 0,84'}, au-delà de 1 = déséquilibre</div>`;return h}
+const NEU=[['las','Lasègue'],['leri','Léri'],['slump','Slump']],SYM={lomb:'lombaire',fes:'fessier',cuis:'cuisse',jamb:'jambe / pied'};
+function neuO(t,sd){const N=S.neu||(S.neu={}),a=N[t]||(N[t]={});return a[sd]||(a[sd]={})}
+function neuTable(){return`<div class="ntr"><span></span><div class="nth">Gauche</div><div class="nth">Droite</div></div>`+NEU.map(([t,l])=>`<div class="ntr"><b>${l}</b>${['G','D'].map(sd=>{const o=neuO(t,sd),a=`data-nt="${t}" data-sd="${sd}"`;
+  return`<div class="ntc"><div class="seg"><button ${a} data-r="neg" class="${o.res==='neg'?'on':''}">Négatif</button><button ${a} data-r="pos" class="pos ${o.res==='pos'?'on':''}">Positif</button></div>${o.res==='pos'?`<input ${a} data-f="ang" type="number" inputmode="numeric" min="0" max="180" placeholder="Angle (°)" value="${o.ang??''}"><select ${a} data-f="sym"><option value="">Symptôme reproduit</option>${Object.entries(SYM).map(([k,x])=>`<option value="${k}"${o.sym===k?' selected':''}>${x}</option>`).join('')}</select>${t==='slump'?`<label><input ${a} data-f="des" type="checkbox"${o.des?' checked':''}> Désensibilisation cervicale</label>`:''}`:''}</div>`}).join('')}</div>`).join('')}
+function neuTxt(o){if(!o||!o.res)return null;if(o.res==='neg')return'Négatif';return'Positif'+(o.ang!=null?' à '+f0(o.ang)+'°':'')+(o.sym?', '+SYM[o.sym]:'')+(o.des?', désensibilisation cervicale':'')}
+function neuPos(){const r=[];for(const[t,l]of NEU)for(const sd of['G','D']){const o=S.neu&&S.neu[t]&&S.neu[t][sd];if(o&&o.res==='pos')r.push(l+' '+(sd==='G'?'gauche':'droite')+' '+neuTxt(o).toLowerCase())}return r}
+function ncSum(){const v=S.mt,r=ratioFE(),p=neuPos(),L=[];if(v.sor!=null)L.push(`Sorensen : <b>${f0(v.sor)} s</b>`);if(v.shi!=null)L.push(`Shirado : <b>${f0(v.shi)} s</b>`);if(r!=null)L.push(`Ratio F / E : <b${r>1?' class="bad"':''}>${f2(r)}</b>`);p.forEach(x=>L.push(`<span class="bad">${x}</span>`));$('ncSum').innerHTML=L.map(x=>`<div>${x}</div>`).join('')}
+function renderNc(){const st=MT_STEPS[S.step],el=$('nc');if(!st||!st.nocam||!S.mode.seq){el.hidden=true;return}el.hidden=false;
+ const nx=S.step<MT_STEPS.length-1?'Suivant →':'Terminer et voir la synthèse';
+ if(st.nocam==='chrono'){const k=st.k,run=S.chr&&S.chr.run&&S.chr.k===k,v=S.mt[k];
+  el.innerHTML=`<div class="ncw"><h2>${st.l}</h2><p class="sub">${st.how}</p><div class="sx"><span class="sub">Repères</span><button data-sex="H" class="${S.sex==='H'?'on':''}">Homme</button><button data-sex="F" class="${S.sex==='F'?'on':''}">Femme</button></div>
+  <div class="clk" id="clk">${fmtC(run?(performance.now()-S.chr.t0)/1000:v||0)}</div>
+  <div class="row"><button class="go${run?' on':''}" id="cGo">${run?'■ Arrêter':'▶ Démarrer'}</button><button id="cRst">Remettre à zéro</button></div>
+  <label class="man">ou saisir le temps <input id="cMan" type="number" inputmode="decimal" min="0" value="${v!=null?Math.round(v):''}"> s</label>
+  <div id="cRes">${chrRes(k)}</div><button class="pri" id="ncNext">${nx}</button></div>`}
+ else el.innerHTML=`<div class="ncw wide"><h2>Tests neuro-dynamiques</h2>${neuTable()}<button class="pri" id="ncNext">${nx}</button></div>`;
+ ncSum()}
+$('nc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const st=MT_STEPS[S.step];
+ if(b.dataset.sex){S.sex=S.sex===b.dataset.sex?null:b.dataset.sex;renderNc();return}
+ if(b.id==='cGo'){if(S.chr&&S.chr.run){chronoStop(true);toast('Temps retenu')}else{S.chr={k:st.k,run:true,t0:performance.now()};clearInterval(S.chrI);S.chrI=setInterval(()=>{const c=$('clk');if(c&&S.chr&&S.chr.run)c.textContent=fmtC((performance.now()-S.chr.t0)/1000)},100)}renderNc();return}
+ if(b.id==='cRst'){chronoStop();delete S.mt[st.k];renderNc();return}
+ if(b.id==='ncNext'){chronoStop(true);setStep(S.step+1);return}
+ if(b.dataset.nt&&b.dataset.r){const o=neuO(b.dataset.nt,b.dataset.sd);o.res=o.res===b.dataset.r?null:b.dataset.r;renderNc()}});
+$('nc').addEventListener('change',e=>{const t=e.target;if(t.id==='cMan'){const k=MT_STEPS[S.step].k,v=parseFloat(t.value);if(isNaN(v))delete S.mt[k];else S.mt[k]=v;$('cRes').innerHTML=chrRes(k);$('clk').textContent=fmtC(S.mt[k]||0);ncSum();return}
+ if(t.dataset.f){const o=neuO(t.dataset.nt,t.dataset.sd),f=t.dataset.f;o[f]=f==='des'?t.checked:f==='ang'?(t.value===''?null:+t.value):t.value;ncSum()}});
+function mtExtra(){const v=S.mt,an=S.mta||{},al=[],info=[],vals=[],red=x=>al.push(x),tr=(c,red0)=>`<td${red0?' style="color:#ff8a8a;font-weight:700"':' class="okc"'}>${c}</td>`;
+ const lp=lpStats();if(lp){lp.al.forEach(red);vals.push({k:'lp_lum',l:'Rythme lombo-pelvien : part lombaire',v:lp.lumP,u:'%'},{k:'lp_pel',l:'Rythme lombo-pelvien : part du bassin',v:lp.pelP,u:'%'});if(lp.retP!=null)vals.push({k:'lp_ret',l:'Début du retour : part lombaire',v:lp.retP,u:'%'})}
+ if(S.lp)for(const q of S.lp.pain)red('Douleur en flexion '+(q.ph==='retour'?'au retour':q.ph==='descente'?'à la descente':'en position debout')+' à '+f0(q.a)+'°');
+ for(const[k]of MT_RES){const a=an[k];if(a&&a.pain&&a.pain!=='none')red('Douleur en '+MT_SH[k]+' ('+PAIN[a.pain]+(a.eva!=null?', EVA '+a.eva:'')+')');if(a&&a.r>=2)red('Restriction en '+MT_SH[k]+' : '+a.r+' barres sur 3')}
+ for(const[a,b,l]of[['inclG','inclD','Inclinaisons'],['rotG','rotD','Rotations']])if(v[a]!=null&&v[b]!=null&&Math.abs(v[a]-v[b])>10)red(l+' asymétriques : '+f0(v[a])+'° à gauche, '+f0(v[b])+'° à droite');
+ const soul=MT_RES.filter(([k])=>an[k]&&an[k].pref==='soul').map(([k])=>MT_SH[k]),agg=MT_RES.filter(([k])=>an[k]&&an[k].pref==='agg').map(([k])=>MT_SH[k]);
+ if(soul.length||agg.length)info.push('<b>Préférence directionnelle :</b> '+[soul.length?'soulage en '+soul.join(', '):'',agg.length?'aggrave en '+agg.join(', '):''].filter(Boolean).join(' · '));
+ let end='';const r=ratioFE();
+ if(v.sor!=null||v.shi!=null){const row=(k,l)=>{if(v[k]==null)return'';const ref=S.sex?NORM[k][S.sex]:null,low=ref!=null&&v[k]<ref;if(low)red(l+' sous le repère : '+f0(v[k])+' s pour '+ref+' s');vals.push({k,l:l+' (endurance)',v:v[k],u:'s'});return`<tr><td>${l}</td>${tr(f0(v[k])+' s',low)}<td>${ref!=null?ref+' s':'H '+NORM[k].H+' s · F '+NORM[k].F+' s'}</td></tr>`};
+  end=`<div><h3>Endurance du tronc</h3><div class="scroll"><table><thead><tr><th>Test</th><th>Temps</th><th>Repère indicatif${S.sex?' ('+(S.sex==='H'?'homme':'femme')+')':''}</th></tr></thead><tbody>${row('sor','Sorensen (extenseurs)')}${row('shi','Shirado (fléchisseurs)')}${r!=null?`<tr><td>Ratio fléchisseurs / extenseurs</td>${tr(f2(r),r>1)}<td>${S.sex==='F'?'0,72':S.sex==='H'?'0,84':'0,72 à 0,84'} · au-delà de 1 = déséquilibre</td></tr>`:''}</tbody></table></div><p class="note">Repères McGill 1999 (adultes sains). Sorensen inférieur à 176 s associé à un risque accru de lombalgie chez l’homme (Biering-Sørensen 1984). Indicatif.</p></div>`;
+  if(r!=null){vals.push({k:'ratioFE',l:'Ratio fléchisseurs / extenseurs',v:r,u:''});if(r>1)red('Ratio fléchisseurs / extenseurs déséquilibré : '+f2(r))}}
+ let neu='';const N=S.neu||{};if(NEU.some(([t])=>N[t]&&(neuTxt(N[t].G)||neuTxt(N[t].D)))){let np=0;
+  const cell=(t,sd,l)=>{const o=N[t]&&N[t][sd],x=neuTxt(o);if(o&&o.res==='pos'){np++;if(o.ang!=null)vals.push({k:t+'_'+sd,l:l+' '+(sd==='G'?'gauche':'droite')+' (angle)',v:o.ang,u:'°'})}return tr(x||'–',o&&o.res==='pos')};
+  neu=`<div><h3>Tests neuro-dynamiques</h3><div class="scroll"><table><thead><tr><th>Test</th><th>Gauche</th><th>Droite</th></tr></thead><tbody>${NEU.map(([t,l])=>`<tr><td>${l}</td>${cell(t,'G',l)}${cell(t,'D',l)}</tr>`).join('')}</tbody></table></div></div>`;
+  neuPos().forEach(x=>red(x.charAt(0).toUpperCase()+x.slice(1)));vals.push({k:'neu_n',l:'Tests neuro positifs',v:np,u:'/6'})}
+ let lpH='';if(S.lp&&(lp||S.lp.pain.length)){lpH=`<div><h3>Rythme lombo-pelvien (flexion)</h3>${lp?`<div class="scroll"><table><thead><tr><th>Mesure</th><th>Valeur</th><th>Repère indicatif</th></tr></thead><tbody><tr><td>Part lombaire à la flexion maximale</td>${tr(f0(lp.lumP)+' %',lp.lumP<40)}<td>≈ 60 %</td></tr><tr><td>Part du bassin (hanches)</td>${tr(f0(lp.pelP)+' %',lp.pelP<25)}<td>≈ 40 %</td></tr>${lp.retP!=null?`<tr><td>Début du retour : part lombaire</td>${tr(f0(lp.retP)+' %',lp.retP>70)}<td>le bassin amorce le retour</td></tr>`:''}</tbody></table></div><p class="sub">Moyenne de ${lp.n} répétition${lp.n>1?'s':''}.</p>`:'<p class="sub">Répétition incomplète : rythme non calculé.</p>'}${lpChart()}<p class="note">Estimation : bascule du bassin approchée par l’orientation du bas du contour du dos par rapport à la position debout, part lombaire = flexion totale moins bassin. Repères indicatifs, à confirmer cliniquement.</p></div>`}
+ const synth=`<div class="synth${al.length?'':' ok'}"><h3>Synthèse</h3>${al.length?`<ul>${al.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="okc">Aucune anomalie relevée.</p>'}${info.map(x=>`<p>${x}</p>`).join('')}</div>`;
+ return{synth,lp:lpH,end,neu,vals}}
+
+const DATA={es:['Angle tête–épaule','Inclinaison du tronc','Fil à plomb stabilisé','Oreille, épaule, hanche, genou : écart en cm et en degrés','Flexion du genou'],rc:['Cyphose','Lordose','Flèches','Courbure en flexion'],mt:['Courbures, flexion et rythme lombo-pelvien, extension','Inclinaisons et rotations G / D','Sorensen et Shirado au chronomètre','Lasègue, Léri, Slump','Étoile de Maigne et synthèse'],pp:['Angle tête–épaule','Avancée de la tête','Inclinaison du tronc','Ligne de gravité','Flexion du genou'],pf:['Inclinaison des épaules','Inclinaison du bassin','Inclinaison de la tête','Décalage latéral','Axe des genoux'],ft:['Inclinaison du tronc','Angle de hanche','Distance doigts–sol','Genoux tendus'],il:['Inclinaison G / D','Doigts–sol G / D','Bascule du bassin'],sq:['Angle genou et hanche','Tronc / tibia','Levée du talon','Tempo','Score /100'],sf:['Valgus G / D','Bassin','Décalage latéral','Profondeur'],uni:['Temps de tenue','Chute du bassin','Valgus du genou d’appui','Oscillations'],fe:['Flexion de l’épaule','Extension du coude','Compensation du tronc'],ab:['Abduction G / D','Asymétrie','Haussement d’épaule','Inclinaison du tronc']};
 const REG=[['Dos','Rachis et posture','dos'],['Membre supérieur','Épaules','sup'],['Membre inférieur','Genoux, hanches, équilibre','inf']];
 function fig(r){const hl='#5fa9c9',lo='#3a4452',c=k=>k===r?hl:lo,w=k=>k===r?6:4;
  return`<svg viewBox="0 0 64 96" aria-hidden="true"><circle cx="32" cy="11" r="7" fill="none" stroke="${lo}" stroke-width="4"/><path d="M32 20v34" stroke="${c('dos')}" stroke-width="${w('dos')+2}" stroke-linecap="round"/><path d="M20 24h24" stroke="${c('dos')}" stroke-width="4" stroke-linecap="round"/><path d="M20 24l-8 22M44 24l8 22" stroke="${c('sup')}" stroke-width="${w('sup')}" stroke-linecap="round" fill="none"/><path d="M24 54h16" stroke="${c('dos')}" stroke-width="4" stroke-linecap="round"/><path d="M26 54l-3 38M38 54l3 38" stroke="${c('inf')}" stroke-width="${w('inf')}" stroke-linecap="round"/></svg>`}
 async function renderHome(){let last={};
  if(DB.ok&&S.pid){try{for(const b of await getAll('bilans'))if(b.pid===S.pid&&(!last[b.mode]||b.date>last[b.mode]))last[b.mode]=b.date}catch(e){}}if(last.pp&&(!last.es||last.pp>last.es))last.es=last.pp;
- $('regions').innerHTML=REG.map(([g,sub,r])=>`<div class="reg"><div class="rh">${fig(r)}<div><h3>${g}</h3><div class="sub">${sub}</div></div></div><div class="tiles">${MODES.filter(m=>m.grp===g&&!m.hidden).map(m=>{if(0)return`<div class="tile"><div class="tt"><b>Posture statique</b><span class="bd">Profil ou face</span></div><ul><li>Tête et épaules</li><li>Inclinaison du tronc</li><li>Bassin</li><li>Ligne de gravité</li><li>Axe des genoux</li></ul><div class="row" style="flex-wrap:nowrap"><button class="pill btn" style="flex:1;justify-content:center" data-id="pp">De profil</button><button class="pill btn" style="flex:1;justify-content:center" data-id="pf">De face</button></div><div class="tf"><span>Capture de la posture</span>${last.pp||last.pf?`<span class="last">Dernier : ${dfr([last.pp,last.pf].filter(Boolean).sort().pop())}</span>`:''}</div></div>`;const v=m.seq?MT_STEPS.length+' étapes':m.view==='profil'?'Profil':'Face';
-  return`<button class="tile${m.seq?' feat':''}" data-id="${m.id}"><div class="tt"><b>${m.name.replace(/ — (profil|face)$/,'').replace(' — bilan complet','')}${m.seq?'<br><span class="sub" style="font-family:Inter;font-size:13px;font-weight:500">bilan complet, tablette fixe</span>':''}</b><span class="bd${v==='Face'?' f':''}">${v}</span></div><ul>${(DATA[m.id]||[]).map(d=>`<li>${d}</li>`).join('')}</ul><div class="tf"><span>${m.seq?'Maximums retenus':m.rep?'Répétitions comptées':'Capture de la posture'}</span>${last[m.id]?`<span class="last">Dernier : ${dfr(last[m.id])}</span>`:''}</div></button>`}).join('')}</div></div>`).join('');
+ $('regions').innerHTML=REG.map(([g,sub,r])=>`<div class="reg"><div class="rh">${fig(r)}<div><h3>${g}</h3><div class="sub">${sub}</div></div></div><div class="tiles">${MODES.filter(m=>m.grp===g&&!m.hidden).map(m=>{if(0)return`<div class="tile"><div class="tt"><b>Posture statique</b><span class="bd">Profil ou face</span></div><ul><li>Tête et épaules</li><li>Inclinaison du tronc</li><li>Bassin</li><li>Ligne de gravité</li><li>Axe des genoux</li></ul><div class="row" style="flex-wrap:nowrap"><button class="pill btn" style="flex:1;justify-content:center" data-id="pp">De profil</button><button class="pill btn" style="flex:1;justify-content:center" data-id="pf">De face</button></div><div class="tf"><span>Capture de la posture</span>${last.pp||last.pf?`<span class="last">Dernier : ${dfr([last.pp,last.pf].filter(Boolean).sort().pop())}</span>`:''}</div></div>`;const v=m.seq?'Parcours':m.view==='profil'?'Profil':'Face';
+  return`<button class="tile${m.seq?' feat':''}" data-id="${m.id}"><div class="tt"><b>${m.name.replace(/ — (profil|face)$/,'').replace(' — bilan complet','')}${m.seq?'<br><span class="sub" style="font-family:Inter;font-size:13px;font-weight:500">complet, suivi rapide ou sur mesure</span>':''}</b><span class="bd${v==='Face'?' f':''}">${v}</span></div><ul>${(DATA[m.id]||[]).map(d=>`<li>${d}</li>`).join('')}</ul><div class="tf"><span>${m.seq?'Maximums retenus':m.rep?'Répétitions comptées':'Capture de la posture'}</span>${last[m.id]?`<span class="last">Dernier : ${dfr(last[m.id])}</span>`:''}</div></button>`}).join('')}</div></div>`).join('');
  const n=$('pname').value.trim();$('hpat').textContent=n?n+(S.pid?' · dossier':' · sans dossier'):'Aucun patient choisi'}
 // fiabilité : cadrage, angle de la caméra, visibilité des points, lumière (sur les 2 dernières secondes)
 const lumC=document.createElement('canvas');lumC.width=32;lumC.height=18;
@@ -754,8 +895,8 @@ function relCheck(P){const now=performance.now(),p=P.p,g=P.g;let why='';
  S.relWhy=top;const lv=fr>.5?['faible','#ff4d6d']:fr>.15?['moyenne','#ffb020']:['bonne','#5fa9c9'];
  if(now-(S.relT||0)>400){S.relT=now;$('rel').innerHTML=`<i style="background:${lv[1]}"></i><span style="color:${lv[1]}">Fiabilité ${lv[0]}</span>`}}
 function drawCal(){if(!S.cal||!S.cal.pts.length)return;const s=cv.width/900;cx.fillStyle='#ffb020';cx.strokeStyle='#ffb020';cx.lineWidth=3*s;cx.beginPath();S.cal.pts.forEach((q,i)=>{i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)});cx.stroke();for(const q of S.cal.pts){cx.beginPath();cx.arc(q.x,q.y,8*s,0,7);cx.fill()}}
-function goHome(){S.ppcMan=null;S.cal=null;$('bCal').textContent='Étalonner';if(S.saved){S.saved=false;setPatient(null);$('pname').value='';$('ph').value='';S.ppc=null;$('hpat').textContent='Aucun patient choisi';if(S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.rp={};S.curvN=0}}if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');document.body.classList.remove('cam');$('empty').hidden=false;$('bar').hidden=true;document.body.classList.add('home');renderHome();scrollTo(0,0)}
-function goTest(id){$('mode').value=id;setMode();document.body.classList.remove('home');scrollTo(0,0)}
+function goHome(){S.ppcMan=null;S.cal=null;$('bCal').textContent='Étalonner';if(S.saved){S.saved=false;setPatient(null);$('pname').value='';$('ph').value='';S.ppc=null;$('hpat').textContent='Aucun patient choisi';if(S.mode.seq){mtReset()}}if(S.rec)stopRec();stopSrc();$('stage').classList.remove('on');document.body.classList.remove('cam');$('empty').hidden=false;$('bar').hidden=true;document.body.classList.add('home');renderHome();scrollTo(0,0)}
+function goTest(id){$('mode').value=id;S.lastG=null;setMode();document.body.classList.remove('home');scrollTo(0,0);if(id==='mt')openRoute()}
 $('regions').onclick=e=>{const t=e.target.closest('[data-id]');if(t)goTest(t.dataset.id)};
 $('bHome').onclick=goHome;$('logo').onclick=goHome;$('hPat').onclick=()=>$('bPat').click();
 function showHow(){$('howCard').classList.add('on');clearTimeout(showHow.t);showHow.t=setTimeout(()=>$('howCard').classList.remove('on'),12000)}
@@ -899,7 +1040,7 @@ function panel(m,o,P){
  const bad=S.mode.metrics.find(x=>o[x.k]===false&&x.tip)||S.mode.metrics.find(x=>o[x.k]===false);
  const tp=$('tip');
  if(S.relWhy){tp.className='';tp.textContent=S.relWhy}else if(!$('ph').value&&!S.ppcMan&&S.mode.metrics.some(x=>x.u==='cm')){tp.className='warn';tp.textContent='Indiquez la taille du patient en haut pour avoir les mesures en cm.'}else if(S.mode.seq&&!S.armed){tp.className='warn';tp.textContent='Placez le patient, puis appuyez sur « Démarrer le test ».'}else if(!S.ppc&&!P.upright){tp.className='warn';tp.textContent='Calibrage : demandez au patient de se tenir droit 1 seconde.'}else if(bad){tp.className='';tp.textContent=bad.tip||(bad.l+' hors repère ('+bad.ref+')')}else{tp.className='good';tp.textContent=S.mode.rep?'Bonne position. Continuez le mouvement.':'Position dans les repères.'}
- $('mSub').textContent=(S.mode.seq?'Étape '+(S.step+1)+'/'+MT_STEPS.length+' · ':'')+'vue de '+S.mode.view+(S.mode.view==='profil'?(P.side==='L'?' · côté gauche':' · côté droit'):'');
+ $('mSub').textContent=(S.mode.seq?'Étape '+(S.step+1)+'/'+MT_STEPS.length+' · '+GRP[ST_G[MT_STEPS[S.step].k]][0]:'vue de '+S.mode.view)+(S.mode.view==='profil'?(P.side==='L'?' · côté gauche':' · côté droit'):'');
  $('sparkV').textContent=f0(m[S.mode.primary])+(unitOf(S.mode.primary)||'°')+' maintenant';
  if(S.rec)$('rect').textContent=fmtT((performance.now()-S.recT0)/1000);
  if(S.mode.seq)renderMt();
@@ -1043,7 +1184,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.
 let stDown=null;$('star').addEventListener('pointerdown',e=>{stDown=[e.clientX,e.clientY]});
 $('star').addEventListener('pointerup',e=>{if(!stDown||Math.hypot(e.clientX-stDown[0],e.clientY-stDown[1])>12)return;stDown=null;const k=hitBranch($('star').querySelector('svg'),e);if(k){e.preventDefault();openAnn(k)}});
 $('report').addEventListener('click',e=>{if(S.viewing||!S.mode.seq)return;const svg=e.target.closest&&e.target.closest('.star svg');const k=svg&&hitBranch(svg,e);if(k)openAnn(k)});
-function openMtReport(){rpFlush();
+function openMtReport(){rpFlush();chronoStop(true);const X=mtExtra();
  const name=$('pname').value.trim()||'Patient',date=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),v=S.mt;
  const sym=(a,b)=>v[a]!=null&&v[b]!=null?f0(Math.abs(v[a]-v[b]))+'°':'–';
  const an=S.mta,star=starSVG(v,[],420,an,true)+STAR_LEG+'<div class="sub annhint" style="text-align:center;margin-top:4px">Touchez une branche pour noter restriction, douleur et préférence</div>';
@@ -1057,14 +1198,15 @@ function openMtReport(){rpFlush();
  const curvHTML=cv.length?`<div><h3>Courbures du rachis (debout, de profil)</h3><div class="scroll"><table><thead><tr><th>Mesure</th><th>Valeur</th></tr></thead><tbody>${cv.map(([k,l,u])=>`<tr><td>${l}</td><td class="okc">${u==='cm'?f1(v[k]):f0(v[k])} ${u}</td></tr>`).join('')}</tbody></table></div><p class="note">Estimation d’après le contour du dos sur la vidéo (angle de l’arc entre ses extrémités, flèches mesurées à la verticale tangente au dos). Pas une mesure radiologique, repères à définir.</p></div>`:'';
  const shots=[...(S.mtImg.curv?[{img:S.mtImg.curv,cap:'Courbures debout'+(v.kyph!=null?' · cyphose '+f0(v.kyph)+'° · lordose '+f0(v.lord)+'°':'')}]:[]),...MT_RES.filter(([k])=>S.mtImg[k]).map(([k,l])=>({img:S.mtImg[k],cap:l+' max · '+f0(v[k])+'°'}))];
  $('report').innerHTML=`
- <div class="hd"><div><div class="sub">${date} · ${$('ph').value?'taille '+esc($('ph').value)+' cm':'taille non renseignée'}</div><h1>${esc(name)}</h1><div style="font-size:18px">Mobilité du tronc et courbures</div></div></div>
+ <div class="hd"><div><div class="sub">${date} · ${$('ph').value?'taille '+esc($('ph').value)+' cm':'taille non renseignée'}</div><h1>${esc(name)}</h1><div style="font-size:18px">Bilan dos</div></div></div>
+ ${X.synth}
  <div class="star" style="grid-template-columns:minmax(0,330px) minmax(0,1fr)"><div>${star}</div><div><div class="scroll"><table><thead><tr><th>Mouvement</th><th>Ampl.</th><th>Restriction</th><th>Douleur</th><th>Préf.</th></tr></thead><tbody>
  ${MT_RES.map(([k,l])=>`<tr><td>${l}</td><td class="okc">${v[k]!=null?f0(v[k])+'°':'–'}${S.rp&&S.rp[k]&&S.rp[k].pk.length>1?`<div class="sub" style="font-size:11px">moy. ${S.rp[k].pk.length} rép. (${S.rp[k].pk.map(f0).join(' · ')})</div>`:''}</td><td${an[k]&&an[k].r?' style="color:#f5a524;font-weight:700"':''}>${RT[(an[k]&&an[k].r)||0]}</td><td${an[k]&&an[k].pain&&an[k].pain!=='none'?' style="color:#ff8a8a"':''}>${pain(an[k])}</td><td>${pref(an[k])}</td></tr>`).join('')}</tbody></table></div>
  <p style="margin:10px 0 0">Écart gauche / droite : inclinaison ${sym('inclG','inclD')}, rotation ${sym('rotG','rotD')}</p>
  ${v.dds!=null?`<p style="margin:6px 0 0">Distance doigts–sol en flexion max : <b class="okc">${f1(v.dds)} cm</b>${$('ph').value?'':' (taille non renseignée : valeur approximative)'}</p>`:''}
  <p style="margin:6px 0 0"><b>Préférence directionnelle :</b> ${soul.length||agg.length?(soul.length?'soulage en '+soul.join(', '):'')+(soul.length&&agg.length?' · ':'')+(agg.length?'aggrave en '+agg.join(', '):''):'non renseignée'}</p>
  <p class="note">Flexion et extension : angle de la ligne épaule–hanche par rapport à la verticale (inclut la part des hanches). Inclinaison : ligne milieu des hanches–milieu des épaules. Rotation : angle entre la ligne des épaules et celle du bassin, estimé en 3D par le modèle, moins fiable que les autres mesures.</p></div></div>
- ${curvHTML}
+ ${curvHTML}${X.lp}${X.end}${X.neu}
  ${shots.length?`<div class="shots">${shots.map(s=>`<figure><img src="${s.img}" alt=""><figcaption>${s.cap}</figcaption></figure>`).join('')}</div>`:''}
  <label>Observations du praticien<textarea id="obs" placeholder="Douleur, sensation de blocage, qualité du mouvement…"></textarea></label>
  <div class="foot"><span>Mesures estimées par vision artificielle (vidéo, une caméra). Outil d’aide à l’observation, sans valeur diagnostique.</span><span>Bilan postural</span></div>`;
@@ -1074,7 +1216,7 @@ function openMtReport(){rpFlush();
   ...(v.dds!=null?[{k:'dds',l:'Distance doigts–sol',v:v.dds,u:'cm'}]:[]),
   ...cv.map(([k,l,u])=>({k,l,v:v[k],u})),
   ...MT_RES.filter(([k])=>an[k]&&an[k].r).map(([k,l])=>({k:'r_'+k,l:'Restriction '+MT_SH[k],v:an[k].r,u:'/3'})),
-  ...MT_RES.filter(([k])=>an[k]&&an[k].eva!=null&&an[k].pain!=='none').map(([k,l])=>({k:'eva_'+k,l:'EVA '+MT_SH[k],v:an[k].eva,u:'/10'}))])}
+  ...MT_RES.filter(([k])=>an[k]&&an[k].eva!=null&&an[k].pain!=='none').map(([k,l])=>({k:'eva_'+k,l:'EVA '+MT_SH[k],v:an[k].eva,u:'/10'})),...X.vals])}
 function drawReportChart(){const svg=$('rchart');if(!svg)return;const w=svg.clientWidth||800,h=160,k=S.mode.primary,pts=S.series.filter(s=>s[k]!=null);if(pts.length<2)return;
  const t0=pts[0].t,t1=pts[pts.length-1].t||1;let mn=Math.min(...pts.map(s=>s[k])),mx=Math.max(...pts.map(s=>s[k]));if(mx-mn<10){mn-=5;mx+=5}
  const X=t=>(t-t0)/((t1-t0)||1)*(w-40)+34,Y=v=>h-18-(v-mn)/(mx-mn)*(h-30);
@@ -1109,7 +1251,7 @@ openDB().then(d=>{DB.db=d;DB.ok=true;renderHome();try{navigator.storage&&navigat
 const dfr=iso=>new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
 const age=b=>{if(!b)return'';const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return isNaN(a)?'':a+' ans'};
 const vtxt=v=>(v.u==='cm'||v.u==='°'&&Math.abs(v.v)<10?f1(v.v):f0(v.v))+(v.u?(v.u==='/100'?'/100':' '+v.u):'');
-function setPatient(p){setTimeout(()=>document.body.classList.contains('home')&&renderHome(),0);if(p&&S.pid&&p.id!==S.pid&&S.mode.seq){S.mt={};S.mtImg={};S.mta={};S.rp={};S.curvN=0;renderMt()}S.pid=p?p.id:null;$('pcur').classList.toggle('on',!!p);S.ppc=null;if(p){$('pname').value=p.name;$('ph').value=p.h||''}}
+function setPatient(p){setTimeout(()=>document.body.classList.contains('home')&&renderHome(),0);if(p&&S.pid&&p.id!==S.pid&&S.mode.seq){mtReset();renderMt()}S.pid=p?p.id:null;$('pcur').classList.toggle('on',!!p);S.ppc=null;if(p){$('pname').value=p.name;$('ph').value=p.h||''}}
 $('pname').oninput=()=>{if(S.pid){S.pid=null;$('pcur').classList.remove('on');$('ph').value='';S.ppc=null}$('hpat').textContent=$('pname').value.trim()||'Aucun patient choisi'};
 let selP=null,armed=null;
 const arm=(b,key,fn)=>{if(armed===key){armed=null;fn()}else{armed=key;b.textContent='Confirmer ?';setTimeout(()=>{if(armed===key){armed=null;renderDetail()}},4000)}};
@@ -1166,7 +1308,7 @@ $('bSave').onclick=async()=>{if(!DB.ok)return toast('Dossiers indisponibles dans
  if(!pid){if(!name)return toast('Indiquez le nom du patient en haut de l’écran');const ex=(await getAll('patients')).find(p=>p.name.toLowerCase()===name.toLowerCase());if(ex)pid=ex.id;else{pid=uid();await put('patients',{id:pid,name,birth:'',h:+$('ph').value||null,created:new Date().toISOString()})}setPatient({id:pid,name,h:+$('ph').value||null})}
  if($('ph').value){const ps=await getAll('patients'),pp=ps.find(x=>x.id===pid);if(pp&&+pp.h!==+$('ph').value){pp.h=+$('ph').value;await put('patients',pp)}}
  const obs=$('obs');if(obs)obs.textContent=obs.value;
- await put('bilans',{id:uid(),pid,date:new Date().toISOString(),mode:S.mode.id,modeName:S.mode.seq?'Mobilité du tronc':S.mode.name,vals:S.lastVals||[],ann:S.mode.seq?S.lastAnn||{}:undefined,obs:obs?obs.value:'',html:$('report').innerHTML});S.saved=true;
+ await put('bilans',{id:uid(),pid,date:new Date().toISOString(),mode:S.mode.id,modeName:S.mode.seq?'Bilan dos':S.mode.name,vals:S.lastVals||[],ann:S.mode.seq?S.lastAnn||{}:undefined,obs:obs?obs.value:'',html:$('report').innerHTML});S.saved=true;
  const b=$('bSave');b.disabled=true;b.textContent='Enregistré ✓';toast('Bilan enregistré dans le dossier de '+name)};
 $('bPat').onclick=()=>{selP=S.pid||selP;if(DB.ok){let le=null;try{le=localStorage.getItem('bp_lastExport')}catch(e){}$('pNote').textContent='Les dossiers restent uniquement sur cette tablette, rien n’est envoyé sur internet. Dernière sauvegarde dans un fichier : '+(le?dfr(le):'jamais')+'.'}$('pwrap').classList.add('on');renderPList();renderDetail()};
 $('pClose').onclick=()=>$('pwrap').classList.remove('on');
