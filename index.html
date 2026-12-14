@@ -101,6 +101,12 @@ aside{background:var(--panel);border-left:1px solid var(--line);padding:14px;dis
 #metrics{display:grid;gap:2px}
 .m{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed #222934}
 .m i{width:10px;height:10px;border-radius:50%;background:var(--mute);align-self:center}
+.evh{border-bottom:3px solid var(--ok);padding-bottom:12px}
+.evs{display:grid;gap:12px;padding-top:6px;border-top:1px solid var(--line)}
+.evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.evc{margin:0;background:#0b0f15;border:1px solid #222934;border-radius:10px;padding:8px 8px 2px}
+.evc figcaption{font-size:12px;font-weight:600;color:#cfd6df;margin-bottom:2px}
+@media print{.evc,.evs{break-inside:avoid}}
 .m.ok i{background:var(--ok)}.m.bad i{background:var(--bad)}
 .m b{font-family:"Barlow Condensed";font-size:22px;line-height:1}
 .m.ok b{color:var(--ok)}.m.bad b{color:var(--bad)}
@@ -986,7 +992,7 @@ function openReport(){
  if(M.id==='ab'&&R.length)vals.push({k:'abL',l:'Abduction gauche max',v:Math.max(...R.map(r=>r.max.abL)),u:'°'},{k:'abR',l:'Abduction droite max',v:Math.max(...R.map(r=>r.max.abR)),u:'°'});
  for(const x of M.metrics){const st=stats(x.k);if(st)vals.push({k:'m_'+x.k,l:x.l+' (moyenne)',v:st.mean,u:x.u})}
  afterReport(vals)}
-function starSVG(v,act,maxw,an,edit){const W=320,c=160,Rr=120,sc=Rr/90,len=k=>v[k]!=null?Math.min(Math.max(v[k],0),110)*sc:0;an=an||{};
+function starSVG(v,act,maxw,an,edit,prev){const W=320,c=160,Rr=120,sc=Rr/90,len=k=>v[k]!=null?Math.min(Math.max(v[k],0),110)*sc:0;an=an||{};
  // étoile de Maigne : flexion en haut, extension en bas, inclinaisons à l'horizontale, rotations en diagonale
  const br=[['flex',0,-1,'Flexion'],['ext',0,1,'Extension'],['inclG',-1,0,'Incl. G'],['inclD',1,0,'Incl. D'],['rotG',-.707,-.707,'Rot. G'],['rotD',.707,-.707,'Rot. D']];
  const P=(x,y,d)=>[c+x*d,c+y*d];
@@ -1002,6 +1008,7 @@ function starSVG(v,act,maxw,an,edit){const W=320,c=160,Rr=120,sc=Rr/90,len=k=>v[
  const hits='';
  return`<svg viewBox="-62 0 ${W+124} ${W}" width="100%" style="max-width:${maxw}px;display:block;margin:0 auto"><circle cx="${c}" cy="${c}" r="${Rr}" fill="none" stroke="#2a323e"/><circle cx="${c}" cy="${c}" r="${Rr/2}" fill="none" stroke="#2a323e" stroke-dasharray="3 4"/>
  ${br.map(([k,x,y])=>`<line x1="${c}" y1="${c}" x2="${c+x*Rr}" y2="${c+y*Rr}" stroke="${act.includes(k)?'#9fd0e3':'#3a4452'}" stroke-width="${act.includes(k)?2:1}" stroke-dasharray="${act.includes(k)?'4 4':''}"/>`).join('')}
+ ${prev?(()=>{const q=br.filter(([k])=>prev[k]!=null).map(([k,x,y])=>{const d=Math.min(Math.max(prev[k],0),110)*sc;return[c+x*d,c+y*d]});return`<polygon points="${q.map(a=>a.join(',')).join(' ')}" fill="rgba(207,214,223,.08)" stroke="#cfd6df" stroke-width="1.5" stroke-dasharray="5 4"/>${q.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3.5" fill="#cfd6df"/>`).join('')}`})():''}
  ${br.map(([k,x,y])=>v[k]!=null?`<line x1="${c}" y1="${c}" x2="${c+x*len(k)}" y2="${c+y*len(k)}" stroke="#5fa9c9" stroke-width="9" stroke-linecap="round"/>`:'').join('')}
  ${marks}
  <circle cx="${c}" cy="${c}" r="5" fill="#eef1f5"/>
@@ -1113,12 +1120,42 @@ async function renderDetail(){const el=$('pDetail');if(!DB.ok||!selP){el.innerHT
  const bs=(await getAll('bilans')).filter(b=>b.pid===p.id).sort((a,b)=>b.date.localeCompare(a.date));
  el.innerHTML=`<div class="hd"><div><h2 style="font-size:30px">${esc(p.name)}</h2><div class="sub">${[p.birth?dfr(p.birth)+' ('+age(p.birth)+')':'',p.h?esc(p.h)+' cm':''].filter(Boolean).join(' · ')||'—'}</div></div><button class="pri" id="pUse">Faire un bilan</button></div>
  <div class="bl">${bs.map(b=>`<div class="bi"><div><b>${esc(b.modeName)}</b> <span class="sub">${dfr(b.date)}</span><div class="v">${(b.vals||[]).slice(0,6).map(v=>esc(v.l)+' : '+esc(vtxt(v))).join(' · ')}</div></div><div class="row"><button data-open="${esc(b.id)}">Ouvrir</button><button class="danger" data-del="${esc(b.id)}">Suppr.</button></div></div>`).join('')||'<p class="sub">Aucun bilan enregistré.</p>'}</div>
- <div class="row"><button class="danger" id="pDel">Supprimer le dossier</button></div>`;
+ <div class="row">${bs.length?'<button class="pri" id="pEvo">Rapport d’évolution</button>':''}<button class="danger" id="pDel">Supprimer le dossier</button></div>`;
+ if($('pEvo'))$('pEvo').onclick=()=>openEvo(p,bs);
  $('pUse').onclick=()=>{setPatient(p);$('pwrap').classList.remove('on');toast('Bilan pour '+p.name)};
  $('pDel').onclick=e=>arm(e.target,'p'+p.id,async()=>{for(const b of bs)await del('bilans',b.id);await del('patients',p.id);if(S.pid===p.id)setPatient(null);selP=null;renderPList();renderDetail()});
  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openStored(bs.find(x=>x.id===b.dataset.open),p));
  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>arm(b,'b'+b.dataset.del,async()=>{await del('bilans',b.dataset.del);renderPList();renderDetail()}))}
 function clean(html){const t=document.createElement('template');t.innerHTML=html;t.content.querySelectorAll('script,iframe,object,embed,link,meta,style').forEach(n=>n.remove());t.content.querySelectorAll('*').forEach(n=>{for(const a of[...n.attributes]){if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value)||(a.name==='src'&&!/^data:image\//.test(a.value)))n.removeAttribute(a.name)}});return t.innerHTML}
+// ---------- rapport d'évolution : toutes les séances d'un patient ----------
+function evoChart(pts,u){const W=260,H=120,l=34,r=10,t=14,b=24;const vs=pts.map(q=>q.v);let mn=Math.min(...vs),mx=Math.max(...vs);if(mx-mn<(u==='cm'?2:6)){const m=(mx+mn)/2,h=u==='cm'?1:3;mn=m-h;mx=m+h}const pad=(mx-mn)*.15,lo=Math.min(...vs);mn-=pad;mx+=pad;if(lo>=0&&mn<0)mn=0;
+ const X=i=>pts.length<2?(l+W-r)/2:l+(W-l-r)*i/(pts.length-1),Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn)),fm=v=>u==='cm'||Math.abs(v)<10?f1(v):f0(v);
+ const path=pts.map((q,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(q.v).toFixed(1)).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><line x1="${l}" y1="${H-b}" x2="${W-r}" y2="${H-b}" stroke="#2a323e"/><text x="${l-4}" y="${t+4}" fill="#8c96a5" font-size="9" text-anchor="end">${fm(mx)}</text><text x="${l-4}" y="${H-b}" fill="#8c96a5" font-size="9" text-anchor="end">${fm(mn)}</text>
+ <path d="${path}" fill="none" stroke="#5fa9c9" stroke-width="2.5"/>${pts.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.v)}" r="3.5" fill="${i===pts.length-1?'#9fd0e3':'#5fa9c9'}"/><text x="${X(i)}" y="${Y(q.v)-7}" fill="#eef1f5" font-size="10" font-weight="600" text-anchor="middle">${fm(q.v)}</text>${pts.length<=6||i===0||i===pts.length-1?`<text x="${X(i)}" y="${H-8}" fill="#8c96a5" font-size="9" text-anchor="middle">${new Date(q.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</text>`:''}`).join('')}</svg>`}
+function openEvo(p,bs){const asc=[...bs].sort((a,b)=>a.date.localeCompare(b.date)),grp={};
+ for(const b of asc){const k=b.mode==='pp'?'es':b.mode;(grp[k]=grp[k]||[]).push(b)}
+ const MT_K=['flex','ext','inclG','inclD','rotG','rotD'];
+ const sec=Object.entries(grp).map(([mode,list])=>{const M=MODES.find(m=>m.id===mode),name=mode==='mt'?'Mobilité du tronc et courbures':M?M.name:list[0].modeName,first=list[0],last=list[list.length-1],prevB=list.length>2?list[list.length-2]:null;
+  const keys=[];for(const b of list)for(const v of b.vals||[])if(!keys.some(x=>x.k===v.k))keys.push({k:v.k,l:v.l,u:v.u});
+  const val=(b,k)=>{const x=(b.vals||[]).find(v=>v.k===k);return x?x.v:null};
+  const cell=(b,k,u)=>{const x=val(b,k);return x==null?'–':vtxt({v:x,u})};
+  const rows=keys.map(({k,l,u})=>{const a=val(first,k),z=val(last,k),d=a!=null&&z!=null&&list.length>1?z-a:null;return`<tr><td>${esc(l)}</td><td>${cell(first,k,u)}</td>${prevB?`<td>${cell(prevB,k,u)}</td>`:''}<td class="okc">${cell(last,k,u)}</td><td style="color:var(--info)">${d==null?'–':(d>0?'+':'')+(u==='cm'||Math.abs(d)<10?f1(d):f0(d))+(u&&u!=='/100'?' '+u:'')}</td></tr>`}).join('');
+  let star='';if(mode==='mt'){const vf={},vl={};for(const k of MT_K){const a=val(first,k),z=val(last,k);if(a!=null)vf[k]=a;if(z!=null)vl[k]=z}
+   star=`<div class="star" style="grid-template-columns:minmax(0,360px) minmax(0,1fr)"><div>${starSVG(vl,[],360,last.ann||{},false,list.length>1?vf:null)}<div class="leg"><span><i style="background:#5fa9c9"></i>dernière séance (${dfr(last.date)})</span>${list.length>1?`<span><i style="background:#cfd6df;height:2px"></i>première séance (${dfr(first.date)}, pointillés)</span>`:''}</div></div><div>`}
+  const charts=list.length>1?keys.map(({k,l,u})=>{const pts=list.map(b=>({d:b.date,v:val(b,k)})).filter(q=>q.v!=null);return pts.length>1?`<figure class="evc"><figcaption>${esc(l)}${u&&u!=='/100'?' ('+esc(u.trim())+')':''}</figcaption>${evoChart(pts,u)}</figure>`:''}).join(''):'';
+  const tbl=`<div class="scroll"><table><thead><tr><th>Mesure</th><th>${dfr(first.date)}</th>${prevB?`<th>${dfr(prevB.date)}</th>`:''}${list.length>1?`<th>${dfr(last.date)}</th><th>Évolution</th>`:'<th></th><th></th>'}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const obs=list.filter(b=>b.obs&&b.obs.trim()).map(b=>`<p style="margin:4px 0"><b>${dfr(b.date)} :</b> ${esc(b.obs)}</p>`).join('');
+  return`<section class="evs"><h2 style="font-size:24px;margin:0">${esc(name)}</h2><div class="sub">${list.length} séance${list.length>1?'s':''} · du ${dfr(first.date)} au ${dfr(last.date)}</div>
+   ${star}${tbl}${mode==='mt'?'</div></div>':''}
+   ${charts?`<h3>Évolution au fil des séances</h3><div class="evg">${charts}</div>`:''}
+   ${obs?`<h3>Observations</h3>${obs}`:''}</section>`}).join('');
+ const date=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+ S.viewing={evo:1};$('report').innerHTML=`<div class="hd evh"><div><div class="sub">Rapport d’évolution · ${date}</div><h1>${esc(p.name)}</h1><div style="font-size:16px">${[p.birth?dfr(p.birth)+' ('+age(p.birth)+')':'',p.h?esc(p.h)+' cm':'',bs.length+' bilan'+(bs.length>1?'s':'')].filter(Boolean).join(' · ')}</div></div></div>
+ ${sec}
+ <label>Commentaire du praticien<textarea placeholder="Synthèse, conseils, suite de la prise en charge…"></textarea></label>
+ <div class="foot"><span>Mesures estimées par vision artificielle (vidéo, une caméra). Outil d’aide à l’observation, sans valeur diagnostique.</span><span>Bilan postural</span></div>`;
+ $('bSave').hidden=true;$('bDlC').hidden=true;$('bDlV').hidden=true;$('pwrap').classList.remove('on');$('rwrap').classList.add('on');$('rwrap').scrollTop=0}
 function openStored(b,p){if(!b)return;S.viewing=b;$('report').innerHTML=clean(b.html||'');$('report').querySelectorAll('.annhint').forEach(n=>n.remove());$('bSave').hidden=true;$('bDlC').hidden=true;$('bDlV').hidden=true;$('pwrap').classList.remove('on');$('rwrap').classList.add('on')}
 async function afterReport(vals){S.viewing=null;S.lastVals=vals;const bs=$('bSave');bs.hidden=false;bs.disabled=false;bs.textContent='Enregistrer dans le dossier';$('bDlC').hidden=false;
  if(!DB.ok||!S.pid)return;const prev=(await getAll('bilans')).filter(b=>b.pid===S.pid&&(b.mode===S.mode.id||(S.mode.alias||[]).includes(b.mode))).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!prev)return;
