@@ -101,14 +101,6 @@ aside{background:var(--panel);border-left:1px solid var(--line);padding:14px;dis
 #metrics{display:grid;gap:2px}
 .m{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed #222934}
 .m i{width:10px;height:10px;border-radius:50%;background:var(--mute);align-self:center}
-.side{position:absolute;z-index:2;top:0;bottom:56px;display:none;flex-direction:column;justify-content:center;gap:10px;padding:8px 6px;pointer-events:none}
-body.bands .side{display:flex}
-.side .sv{display:grid;gap:1px;text-align:center}
-.side .sv span{font-size:10.5px;line-height:1.15;color:#8c96a5;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-.side .sv b{font-family:"Barlow Condensed",Inter;font-size:24px;line-height:1;color:#eef1f5}
-.side .sv.ok b{color:var(--ok)}.side .sv.bad b{color:var(--bad)}
-.side .sv:not(:last-child){padding-bottom:8px;border-bottom:1px solid #222934}
-@media(orientation:portrait){body.bands aside .msec{display:none}}
 .m.ok i{background:var(--ok)}.m.bad i{background:var(--bad)}
 .m b{font-family:"Barlow Condensed";font-size:22px;line-height:1}
 .m.ok b{color:var(--ok)}.m.bad b{color:var(--bad)}
@@ -221,7 +213,7 @@ body.seq aside>*{order:3}body.seq aside>.hd{order:0}body.seq #steps{order:1}body
  #app{display:flex!important;flex-direction:column}
  #stage{position:relative!important;inset:auto;flex:1}
  aside{position:static;width:auto;max-height:none;border-radius:0;border:0;border-top:1px solid var(--line);background:#0d1117;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:16px}
- aside .hd,#steps,#tip{grid-column:1/-1}
+ aside .hd,#steps,#tip,aside .msec{grid-column:1/-1}
  .tabs button{font-size:14px}
  #howCard{max-width:calc(100% - 24px)}
  #status{bottom:auto;top:12px}
@@ -314,7 +306,6 @@ td.okc{color:var(--ok)}td.badc{color:var(--bad)}
 <div id="app">
   <div id="stage" class="">
     <canvas id="cv"></canvas>
-    <div id="sideL" class="side"></div><div id="sideR" class="side"></div>
     <video id="vid" playsinline muted></video>
     <div id="empty"><div class="box">
       <h2>Filmez le patient, les angles s'affichent en direct</h2>
@@ -743,13 +734,6 @@ async function renderHome(){let last={};
  const n=$('pname').value.trim();$('hpat').textContent=n?n+(S.pid?' · dossier':' · sans dossier'):'Aucun patient choisi'}
 // fiabilité : cadrage, angle de la caméra, visibilité des points, lumière (sur les 2 dernières secondes)
 const lumC=document.createElement('canvas');lumC.width=32;lumC.height=18;
-// mesures en direct dans les bandes noires à gauche et à droite de la vidéo (vidéo verticale)
-const SHORT={kyph:'Cyphose',lord:'Lordose',fC:'Flèche cerv.',fL:'Flèche lomb.',trunk:'Tronc',flex:'Flexion',ext:'Extension',hipA:'Hanche',dds:'Doigts–sol',knF:'Genou',curv:'Courbure dos',lat:'Inclinaison',pvT:'Bassin',rot:'Rotation',pvR:'Bassin',cva:'Tête–épaule',headF:'Avancée tête',earP:'Oreille',earA:'Oreille',shP:'Épaule',shA:'Épaule',hipP:'Hanche',knP:'Genou'};
-function sides(m,o){const st=$('stage').getBoundingClientRect(),W=cv.width,H=cv.height;if(!W||!H||!st.width){document.body.classList.remove('bands');return}
- const k=Math.min(st.width/W,st.height/H),band=(st.width-W*k)/2;const on=band>=72;document.body.classList.toggle('bands',on);if(!on)return;
- const L=$('sideL'),R=$('sideR');L.style.left='0';L.style.width=band+'px';R.style.right='0';R.style.width=band+'px';
- const it=S.mode.metrics.map(x=>{const v=m[x.k],ok=o[x.k];return`<div class="sv ${ok===true?'ok':ok===false?'bad':''}"><span>${SHORT[x.k]||x.l}</span><b>${v==null||isNaN(v)?'–':(x.u==='cm'?f1(v):f0(v))+x.u}</b></div>`}),h=Math.ceil(it.length/2);
- L.innerHTML=it.slice(0,h).join('');R.innerHTML=it.slice(h).join('')}
 function relCheck(P){const now=performance.now(),p=P.p,g=P.g;let why='';
  if(!P.inFrame)why='Corps coupé : reculez la tablette, de la tête aux pieds';
  else{const ks=['sh','hip','kn','an'].map(g),mv=ks.reduce((a,q)=>a+q.v,0)/ks.length;
@@ -905,7 +889,7 @@ let lastPanel=0;
 function panel(m,o,P){
  const now=performance.now();pushSpark(m[S.mode.primary]);
  if(now-lastPanel<120)return;lastPanel=now;
- sides(m,o);$('metrics').innerHTML=S.mode.metrics.map(x=>{const ok=o[x.k];const v=m[x.k];return`<div class="m ${ok===true?'ok':ok===false?'bad':''}"><i></i><span>${x.l}</span><b>${x.u==='cm'?f1(v):f0(v)}${x.u}</b><em>${x.ref}</em></div>`}).join('');
+ $('metrics').innerHTML=S.mode.metrics.map(x=>{const ok=o[x.k];const v=m[x.k];return`<div class="m ${ok===true?'ok':ok===false?'bad':''}"><i></i><span>${x.l}</span><b>${v==null||isNaN(v)?'–':(x.u==='cm'?f1(v):f0(v))+x.u}</b><em>${x.ref}</em></div>`}).join('');
  const bad=S.mode.metrics.find(x=>o[x.k]===false&&x.tip)||S.mode.metrics.find(x=>o[x.k]===false);
  const tp=$('tip');
  if(S.relWhy){tp.className='';tp.textContent=S.relWhy}else if(!$('ph').value&&!S.ppcMan&&S.mode.metrics.some(x=>x.u==='cm')){tp.className='warn';tp.textContent='Indiquez la taille du patient en haut pour avoir les mesures en cm.'}else if(S.mode.seq&&!S.armed){tp.className='warn';tp.textContent='Placez le patient, puis appuyez sur « Démarrer le test ».'}else if(!S.ppc&&!P.upright){tp.className='warn';tp.textContent='Calibrage : demandez au patient de se tenir droit 1 seconde.'}else if(bad){tp.className='';tp.textContent=bad.tip||(bad.l+' hors repère ('+bad.ref+')')}else{tp.className='good';tp.textContent=S.mode.rep?'Bonne position. Continuez le mouvement.':'Position dans les repères.'}
