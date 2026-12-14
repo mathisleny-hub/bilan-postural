@@ -32,7 +32,7 @@ button.pri{background:var(--ok);color:#06141b;border-color:var(--ok)}
 #calBox.on{display:flex}#calBox .abox{background:#121821;border:1px solid #2a323e;border-radius:16px;padding:18px;width:min(380px,100%);display:grid;gap:12px}
 #calBox h3{margin:0}#calBox label{display:grid;gap:6px;font-size:14px;color:#8c96a5}#calBox input{min-height:46px;border-radius:12px;border:1px solid #2a323e;background:#0b0f15;color:#eef1f5;font-size:18px;padding:0 12px}
 #calBox .row{display:flex;gap:8px}#calBox .row button{flex:1;min-height:46px}
-#rel{font-size:12px;font-weight:600;margin-top:2px}#rel i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}#zoom img{width:100%;height:100%;object-fit:contain}
+#rel{font-size:12px;font-weight:600;margin-top:2px}body.seq #mSub,body.seq #rel{display:inline-block;margin-right:8px}#rel i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}#zoom img{width:100%;height:100%;object-fit:contain}
 #zoom button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;font-size:22px;background:#eef1f5;color:#0b0f15;border:0}
 #zoom .cap{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#eef1f5;font-size:15px}
 #report .shots img{cursor:zoom-in}
@@ -181,9 +181,9 @@ body.seq aside .big{font-size:28px}
 body.seq #steps{gap:8px}
 body.seq .tabs button{min-height:34px}
 body.seq #star{padding:2px}
-body.seq #star svg{max-height:clamp(140px,calc(100vh - 560px),210px);width:auto!important;max-width:100%!important}
+body.seq #star svg{max-height:clamp(120px,calc(100vh - 610px),200px);width:auto!important;max-width:100%!important}
 body.seq #star .sub{font-size:10.5px}
-body.seq #steps .row button{min-height:38px}
+body.seq #steps .row button,body.seq .go{min-height:38px}
 body.seq #metrics .m,body.dense #metrics .m{padding:1px 0;font-size:13px}
 body.seq #metrics .m b,body.dense #metrics .m b{font-size:18px}
 body.seq #tip{padding:6px 9px;font-size:13px}
@@ -217,6 +217,30 @@ body.seq aside>*{order:3}body.seq aside>.hd{order:0}body.seq #steps{order:1}body
  .tabs button{font-size:14px}
  #howCard{max-width:calc(100% - 24px)}
  #status{bottom:auto;top:12px}
+}
+/* portrait : la vidéo garde une vraie hauteur, la carte défile en dessous */
+@media(orientation:portrait){
+ body:not(.home) #stage{flex:none;height:56dvh}
+ body:not(.home) aside{flex:1;min-height:0;overflow-y:auto}
+}
+/* téléphone : en-tête sur une ligne, pastilles compactes qui défilent */
+@media(max-width:700px){
+ header{flex-wrap:nowrap;gap:8px;padding:8px 10px}
+ header .pills{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin-left:0;flex:1;min-width:0}
+ header .pills::-webkit-scrollbar{display:none}
+ header .pill{height:36px;padding-left:12px;flex:none;gap:6px}
+ header .pill span{font-size:11px}
+ header .pill input,header .pill select{height:34px;font-size:15px}
+ #pname{width:120px}header .pill #ph{width:48px!important}
+ #mode{max-width:170px;text-overflow:ellipsis}
+ #bHome{width:36px;height:36px;flex:none;padding:0;justify-content:center}
+ body.home header{flex-wrap:wrap}
+ body.home header .pills{flex:1 1 100%}
+ #bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:0;right:0;bottom:8px;padding:2px 8px;scrollbar-width:none}
+ #bar::-webkit-scrollbar{display:none}
+ #bar button,#bar select{flex:none;min-height:38px;padding:0 13px;font-size:14px}
+ #howCard{top:8px;left:8px;padding:8px 38px 8px 10px;font-size:13px;line-height:1.35}
+ #howCard #how{font-size:13px}
 }
 .starbtn{display:block;width:100%;background:#0b0f15;border:1px solid #2a323e;border-radius:12px;padding:6px 4px 2px;text-align:center;min-height:0}
 .starbtn .sub{font-size:11px;display:block}
