@@ -77,7 +77,7 @@ header h1 b{color:var(--ok)}
 .res div.on{border-color:var(--info)}
 .res b{font-family:"Barlow Condensed";font-size:30px;line-height:1;display:block;color:var(--ok)}
 .star{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:18px;align-items:center}
-@media(max-width:600px){.star{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.star{grid-template-columns:minmax(0,1fr)!important}#rwrap{padding:8px}#report{padding:14px}#report h1{font-size:34px}#report .star svg{max-width:100%;height:auto}#rtools{flex-wrap:wrap}}
 #vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
 #empty .box{max-width:520px;display:grid;gap:14px;justify-items:center}
@@ -301,7 +301,7 @@ body.nocam #star,body.nocam .msec,body.nocam #sparkBox,body.nocam #tip,body.noca
 .clk{font-family:"Barlow Condensed",Inter;font-size:clamp(64px,13vw,120px);font-weight:700;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
 .sx{display:flex;gap:6px;align-items:center}.sx button{min-height:36px}.sx button.on,.seg button.on{background:var(--info);border-color:var(--info);color:#06222a}
 .ncw .row{flex-wrap:nowrap}.ncw .row button{flex:1}.res1{font-size:30px;font-weight:700;text-align:center}.man{display:flex;gap:8px;align-items:center;justify-content:center;color:#c9d1db}.man input{width:90px}
-.ntr{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}.ntr>b{padding-top:9px}.nth{color:#8c96a5;font-size:12px;text-align:center}
+.ntr{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}.ntr>b{padding-top:34px}.ntside{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9fd0e3}.nth{color:#8c96a5;font-size:12px;text-align:center}
 .ntc{display:grid;gap:6px;background:#121821;border:1px solid #2a323e;border-radius:12px;padding:8px}.seg{display:flex;gap:4px}.seg button{flex:1;min-height:38px;padding:0 6px}.seg button.pos.on{background:#ff4d6d;border-color:#ff4d6d;color:#fff}
 .ntc input[type=number],.ntc select{width:100%;min-height:36px}.ntc label{font-size:13px;display:flex;gap:6px;align-items:center}
 @media(max-width:600px){.ntr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ntr>b{grid-column:1/-1;padding:0}.nth{display:none}}
@@ -828,8 +828,8 @@ function chrRes(k){const v=S.mt[k],N=NORM[k],ref=S.sex?N[S.sex]:null;let h='';
  const r=ratioFE();if(r!=null)h+=`<div class="sub">Ratio fléchisseurs / extenseurs : <b style="color:${r>1?'#ff4d6d':'#e6edf3'}">${f2(r)}</b> · repère ${S.sex==='F'?'0,72':S.sex==='H'?'0,84':'0,72 à 0,84'}, au-delà de 1 = déséquilibre</div>`;return h}
 const NEU=[['las','Lasègue'],['leri','Léri'],['slump','Slump']],SYM={lomb:'lombaire',fes:'fessier',cuis:'cuisse',jamb:'jambe / pied'};
 function neuO(t,sd){const N=S.neu||(S.neu={}),a=N[t]||(N[t]={});return a[sd]||(a[sd]={})}
-function neuTable(){return`<div class="ntr"><span></span><div class="nth">Gauche</div><div class="nth">Droite</div></div>`+NEU.map(([t,l])=>`<div class="ntr"><b>${l}</b>${['G','D'].map(sd=>{const o=neuO(t,sd),a=`data-nt="${t}" data-sd="${sd}"`;
-  return`<div class="ntc"><div class="seg"><button ${a} data-r="neg" class="${o.res==='neg'?'on':''}">Négatif</button><button ${a} data-r="pos" class="pos ${o.res==='pos'?'on':''}">Positif</button></div>${o.res==='pos'?`<input ${a} data-f="ang" type="number" inputmode="numeric" min="0" max="180" placeholder="Angle (°)" value="${o.ang??''}"><select ${a} data-f="sym"><option value="">Symptôme reproduit</option>${Object.entries(SYM).map(([k,x])=>`<option value="${k}"${o.sym===k?' selected':''}>${x}</option>`).join('')}</select>${t==='slump'?`<label><input ${a} data-f="des" type="checkbox"${o.des?' checked':''}> Désensibilisation cervicale</label>`:''}`:''}</div>`}).join('')}</div>`).join('')}
+function neuTable(){return NEU.map(([t,l])=>`<div class="ntr"><b>${l}</b>${['G','D'].map(sd=>{const o=neuO(t,sd),a=`data-nt="${t}" data-sd="${sd}"`;
+  return`<div class="ntc"><div class="ntside">${sd==='G'?'Gauche':'Droite'}</div><div class="seg"><button ${a} data-r="neg" class="${o.res==='neg'?'on':''}">Négatif</button><button ${a} data-r="pos" class="pos ${o.res==='pos'?'on':''}">Positif</button></div>${o.res==='pos'?`<input ${a} data-f="ang" type="number" inputmode="numeric" min="0" max="180" placeholder="Angle (°)" value="${o.ang??''}"><select ${a} data-f="sym"><option value="">Symptôme reproduit</option>${Object.entries(SYM).map(([k,x])=>`<option value="${k}"${o.sym===k?' selected':''}>${x}</option>`).join('')}</select>${t==='slump'?`<label><input ${a} data-f="des" type="checkbox"${o.des?' checked':''}> Désensibilisation cervicale</label>`:''}`:''}</div>`}).join('')}</div>`).join('')}
 function neuTxt(o){if(!o||!o.res)return null;if(o.res==='neg')return'Négatif';return'Positif'+(o.ang!=null?' à '+f0(o.ang)+'°':'')+(o.sym?', '+SYM[o.sym]:'')+(o.des?', désensibilisation cervicale':'')}
 function neuPos(){const r=[];for(const[t,l]of NEU)for(const sd of['G','D']){const o=S.neu&&S.neu[t]&&S.neu[t][sd];if(o&&o.res==='pos')r.push(l+' '+(sd==='G'?'gauche':'droite')+' '+neuTxt(o).toLowerCase())}return r}
 function ncSum(){const v=S.mt,r=ratioFE(),p=neuPos(),L=[];if(v.sor!=null)L.push(`Sorensen : <b>${f0(v.sor)} s</b>`);if(v.shi!=null)L.push(`Shirado : <b>${f0(v.shi)} s</b>`);if(r!=null)L.push(`Ratio F / E : <b${r>1?' class="bad"':''}>${f2(r)}</b>`);p.forEach(x=>L.push(`<span class="bad">${x}</span>`));$('ncSum').innerHTML=L.map(x=>`<div>${x}</div>`).join('')}
